@@ -119,11 +119,11 @@ body::after{
 }
 
 /* 跨页先横向淡出。底色在新旧文档的交界处保持一致。 */
-body{ --sky:#bde5ff; --citrus:#e6f699; --entry-paper:#f1f4f6; }
-html.prepaint{ background:#f1f4f6; }
-html.prepaint.dark{ background:#10151c; }
-html.prepaint body{ visibility:hidden; }
-body:is([data-theme="night"],[data-theme="scifi"]){ --entry-paper:#10151c; }
+:root{
+  --sky:#bde5ff; --citrus:#e6f699;
+  --meter-size:min(82svh,88vw); --track:#65788629;
+}
+:root.dark{ --track:#d4e1ed36; }
 .departure,.intro{ position:fixed; inset:0; z-index:1400; overflow:hidden; }
 .departure,.intro{ color:#101a24; }
 :is([data-theme="night"],[data-theme="scifi"]) :is(.departure,.intro){ color:#eef4fa; }
@@ -152,10 +152,18 @@ body:is([data-theme="night"],[data-theme="scifi"]){ --entry-paper:#10151c; }
     display:block; margin-top:.35em;
     font:500 .56em/1.2 var(--mono); letter-spacing:.055em;
   }
+  /* 旧页、资源加载期、进场共用一个位置的底环，慢加载时也不留空帧。 */
+  html.prepaint::before,.departure::after{
+    content:""; position:fixed; top:50%; left:50%; translate:-50% -50%;
+    width:calc(var(--meter-size) * .92); aspect-ratio:1; border-radius:50%;
+    border:max(1px,calc(var(--meter-size) * .002875)) solid var(--track);
+    pointer-events:none;
+  }
+  .departure::after{ animation:meter-fade .1s ease-out .105s both; }
   .departure .intro__caption{ animation:caption-blink .1s ease-in-out .105s both; }
   .intro{
     --lime-panel:var(--citrus); --blue-panel:var(--sky); --seam:#fbfcfa;
-    --track:#65788629; --progress:#a7b1bc; --tick:#a4aeb8; --guide:#68798843;
+    --progress:#a7b1bc; --tick:#a4aeb8; --guide:#68798843;
     --side:1; --first:var(--lime-panel); --last:var(--blue-panel);
     --lag:80ms;
     display:grid; place-items:center; background:var(--entry-paper);
@@ -163,7 +171,7 @@ body:is([data-theme="night"],[data-theme="scifi"]){ --entry-paper:#10151c; }
   }
   :is([data-theme="night"],[data-theme="scifi"]) .intro{
     --lime-panel:#404a30; --blue-panel:#213f58; --seam:#141c25;
-    --track:#d4e1ed36; --progress:#c2cdd6; --tick:#b0bfcb; --guide:#c5d5e448;
+    --progress:#c2cdd6; --tick:#b0bfcb; --guide:#c5d5e448;
   }
   .intro[data-role="pugua"]{ --side:-1; --first:var(--blue-panel); --last:var(--lime-panel); }
 
@@ -173,7 +181,7 @@ body:is([data-theme="night"],[data-theme="scifi"]){ --entry-paper:#10151c; }
     /* 半屏加斜边伸出量，保证连最远的角也能完整离开视口。 */
     --reach:calc(50vw + var(--overhang) + var(--gap));
     --near:calc(1.05 * var(--reach)); --far:calc(3 * var(--reach));
-    position:absolute; inset:0; overflow:hidden; background:var(--seam);
+    position:absolute; inset:0; overflow:hidden;
     scale:var(--side) 1;
   }
   @media (orientation:portrait){ .intro__field{ --slant:-14deg; --overhang:13vh; } }
@@ -206,7 +214,7 @@ body:is([data-theme="night"],[data-theme="scifi"]){ --entry-paper:#10151c; }
 
   /* 环、短条与文字分别计时。读条保持连续，字标只改变明暗。 */
   .intro__mark{
-    position:relative; width:min(82svh,88vw); aspect-ratio:1;
+    position:relative; width:var(--meter-size); aspect-ratio:1;
   }
   .intro .intro__caption{
     --blinks:2;
@@ -228,6 +236,7 @@ body:is([data-theme="night"],[data-theme="scifi"]){ --entry-paper:#10151c; }
   .intro__meter,.intro__mark::before,.intro__mark::after{
     animation:meter-fade .13s ease-out backwards, meter-fade .22s ease-in .93s reverse forwards;
   }
+  .intro.is-continued .intro__meter{ animation:meter-fade .22s ease-in .93s reverse forwards; }
   @keyframes meter-fade{ from{ opacity:0; } to{ opacity:1; } }
   .intro__meter{ display:block; width:100%; height:100%; }
   .intro__ring{ stroke-width:1.15; }
@@ -251,7 +260,11 @@ body:is([data-theme="night"],[data-theme="scifi"]){ --entry-paper:#10151c; }
     53%{ opacity:var(--dip,.42); }
   }
   @keyframes trace-progress{ from{ stroke-dashoffset:1; } }
-  @keyframes intro-exit{ 0%,97%{ opacity:1; } 100%{ opacity:0; } }
+  /* 两片完全遮挡视口时撤掉底纸，后片移走时直接露出目标页。 */
+  @keyframes intro-exit{
+    0%,49%{ background-color:var(--entry-paper); }
+    50%,100%{ background-color:transparent; }
+  }
 }
 
 /* ---------- 顶栏 ---------- */

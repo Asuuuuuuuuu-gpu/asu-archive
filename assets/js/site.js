@@ -52,15 +52,21 @@ function applyLabels() {
     if (departure) departure.remove();
     departure = null;
   }
-  window.addEventListener('pageshow', function (e) { if (e.persisted) clearDeparture(); });
 
   function nav(href) {
     if (typeof window.__ARCHIVE_ROUTE__ === 'function') { window.__ARCHIVE_ROUTE__(href); return; }
     if (departure) return;
-    if (themeScan) themeScan.skipTransition();
-    if (motionPreference.matches || !Element.prototype.animate) { location.href = href; return; }
-
+    if (themeScan) {
+      themeScan.skipTransition();
+      if (document.body.dataset.theme !== theme) applyTheme(theme);
+    }
     var target = new URL(href, location.href);
+    /* 特殊主题随站内跳转传递。文件预览或存储受限时普通主题也走这条路径。 */
+    if (pairOf(theme) === 'other' || location.protocol === 'file:' || (storedTheme() || 'day') !== theme) {
+      target.searchParams.set('theme', theme);
+    }
+    if (motionPreference.matches || !Element.prototype.animate) { location.href = target.href; return; }
+
     var role = target.searchParams.get('id') || document.body.dataset.char || 'a-su';
     var veil = document.createElement('div');
     veil.className = 'departure';
@@ -120,40 +126,34 @@ function applyLabels() {
   var reduceMotion = motionPreference.matches;
 
   /* ---------------------------------------------------------------- 主题开关 */
+  var theme;
   var THEME_KEY = 'asu-archive-theme';
-
-
-  /* 本次会话里的主题：天境/星空只在当前标签页有效，不跨次保存 */
   var LIVE_KEY = 'asu-archive-live';
 
-  function readTheme() {
-    /* 带 ?theme= 的链接优先 */
-    var m = /(?:\?|&)theme=(day|night|scifi|heaven)/.exec(location.search);
-    if (m) return m[1];
-
-    /* 同一标签页里翻页（首页 ↔ 角色页）保持当前主题 */
-    var live = null;
-    try { live = window.sessionStorage.getItem(LIVE_KEY); } catch (e) { live = null; }
-    if (live === 'day' || live === 'night' || live === 'scifi' || live === 'heaven') {
-      return live;
-    }
-
-    /* 新打开一律回到白天/夜晚，其中夜晚会被记住 */
-    var base = null;
-    try { base = window.localStorage.getItem(THEME_KEY); } catch (e) { base = null; }
-    return base === 'night' ? 'night' : 'day';
+  function storedTheme() {
+    var live, base;
+    try { live = sessionStorage.getItem(LIVE_KEY); } catch (_) {}
+    if (live === 'heaven' || live === 'scifi') return live;
+    try { base = localStorage.getItem(THEME_KEY); } catch (_) {}
+    return base === 'night' || base === 'day' ? base : null;
   }
 
-  /* 白天/夜晚写进 localStorage；天境/星空只写 sessionStorage */
+  /* 白天/夜晚跨次保存，天境/星空只保留在当前标签页。 */
   function writeTheme(t) {
-    try {
-      if (t === 'day' || t === 'night') {
-        window.localStorage.setItem(THEME_KEY, t);
-        window.sessionStorage.removeItem(LIVE_KEY);
-      } else {
-        window.sessionStorage.setItem(LIVE_KEY, t);
-      }
-    } catch (e) {}
+    if (pairOf(t) === 'other') {
+      try { sessionStorage.setItem(LIVE_KEY, t); } catch (_) {}
+    } else {
+      try { sessionStorage.removeItem(LIVE_KEY); } catch (_) {}
+      try { localStorage.setItem(THEME_KEY, t); } catch (_) {}
+    }
+  }
+
+  /* 保留角色 id 和锚点，防止刷新时旧参数覆盖新选择。 */
+  function syncThemeParam(t) {
+    var url = new URL(location.href);
+    if (!url.searchParams.has('theme') || url.searchParams.get('theme') === t) return;
+    url.searchParams.set('theme', t);
+    try { history.replaceState(history.state, '', url.href); } catch (_) {}
   }
 
   /* ---------------------------------------------------------------- 主题组
@@ -174,6 +174,7 @@ function applyLabels() {
     var p = pairOf(t);
     var P = PAIRS[p];
     var isB = t === P.b;
+    document.documentElement.classList.toggle('dark', isB);
     document.documentElement.style.colorScheme = isB ? 'dark' : 'light';
     var swatch = $('meta[name="theme-color"]');
     if (swatch) swatch.content = isB ? '#10151c' : '#f1f4f6';
@@ -200,27 +201,38 @@ function applyLabels() {
   }
 
   function initTheme() {
-    var theme = readTheme();
+    var root = document.documentElement;
+    theme = root.dataset.initialTheme || storedTheme() || 'day';
+    delete root.dataset.initialTheme;
     applyTheme(theme);
-    if (new URLSearchParams(location.search).has('theme')) writeTheme(theme);
+    if (new URLSearchParams(location.search).has('theme')) {
+      writeTheme(theme);
+      syncThemeParam(theme);
+    }
 
-    /* 只在手动切换时扫描。快速连续点击沿用最后一次选择。 */
+    window.addEventListener('pageshow', function (e) {
+      if (!e.persisted) return;
+      clearDeparture();
+      theme = storedTheme() || theme;
+      syncThemeParam(theme);
+      applyTheme(theme);
+    });
+
+    /* 点击就保存选择，不等浏览器完成换色快照，避免紧接着跳页时丢失。 */
     function changeTheme(next) {
       if (departure) return;
       theme = next;
+      writeTheme(next);
+      syncThemeParam(next);
       if (themeScan) themeScan.skipTransition();
-      function commit() {
-        applyTheme(next);
-        writeTheme(next);
-      }
       if (!document.startViewTransition || motionPreference.matches) {
-        commit();
+        applyTheme(next);
         return;
       }
-      var root = document.documentElement;
       var transition = document.startViewTransition(function () {
+        if (theme !== next) return;
         root.dataset.scan = next;
-        commit();
+        applyTheme(next);
       });
       themeScan = transition;
       function clearScan() {
@@ -1270,12 +1282,12 @@ function applyLabels() {
 
   /* ---------------------------------------------------------------- 启动 */
   function boot() {
+    initTheme();
     var page = document.body.dataset.page;
     if (page === 'index') { renderIndex(); Duo.init(); }
     else if (page === 'character') renderCharacter();
 
     applyLabels();
-    initTheme();
     initTopbar();
     initParallax();
     initReveal();

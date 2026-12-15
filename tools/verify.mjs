@@ -552,8 +552,21 @@ async function testNavigate() {
   await sleep(1800);
   const afterSecond = await evaluate(sessionId,
     `location.pathname.split('/').pop() + location.search`);
+  // 换主题和进档案在同一帧触发，检查转场快照尚未完成时的主题传递。
+  await evaluate(sessionId, `
+    document.querySelector('#pairToggle').click();
+    document.querySelector('#xcard').click(); 1`);
+  await sleep(1800);
+  const themeState = `[document.body.dataset.char, document.body.dataset.theme,
+    document.querySelector('#pairToggle').getAttribute('aria-pressed')]`;
+  const afterSwitch = await evaluate(sessionId, themeState);
+  await evaluate(sessionId, `document.querySelector('#themeToggle').click(); 1`);
+  await sleep(1000);
+  await evaluate(sessionId, 'history.back(); 1');
+  await sleep(1200);
+  const afterBack = await evaluate(sessionId, themeState);
   await send('Target.closeTarget', { targetId });
-  return { afterFirst, afterSecond };
+  return { afterFirst, afterSecond, afterSwitch, afterBack };
 }
 report.nav = await testNavigate();
 
@@ -662,6 +675,8 @@ expect('pairBack.theme（整组换回白天）', report.index.pairBack.theme, 'd
   expect('pairBack.pairOn', report.index.pairBack.pairOn, false);
 expect('nav.afterFirstClick', report.nav.afterFirst, 'index.html');
 expect('nav.afterSecondClick', report.nav.afterSecond, 'character.html?id=a-su');
+expect('nav.afterSwitch', report.nav.afterSwitch, ['pugua', 'heaven', 'true']);
+expect('nav.afterBack', report.nav.afterBack, ['a-su', 'scifi', 'true']);
 
 const asu = report['a-su'].checks;
 expect('a-su.items', asu.items, EXPECT.byId['a-su'].items);

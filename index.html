@@ -5,17 +5,34 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f1f4f6">
+<style>
+  html{ --entry-paper:#dceaf4; }
+  html.dark{ --entry-paper:#10151c; }
+  html.prepaint{ background:var(--entry-paper); }
+  html.prepaint body{ visibility:hidden; }
+</style>
 <script>
-  // 首次绘制沿用上一页的过渡底色，避免短暂显示未初始化的档案。
+  // 在外部样式加载前确定首帧配色。历史返回以本标签页的最新选择为准。
   (function (root) {
+    var theme = new URLSearchParams(location.search).get('theme');
+    var nav = performance.getEntriesByType('navigation')[0];
+    var saved;
+    try { saved = sessionStorage.getItem('asu-archive-live'); } catch (_) {}
+    if (saved !== 'heaven' && saved !== 'scifi') {
+      saved = null;
+      try { saved = localStorage.getItem('asu-archive-theme'); } catch (_) {}
+    }
+    if (!/^(day|night|heaven|scifi)$/.test(theme) || (saved && nav && nav.type === 'back_forward')) {
+      theme = /^(day|night|heaven|scifi)$/.test(saved) ? saved : 'day';
+    }
+    var dark = theme === 'night' || theme === 'scifi';
+    root.dataset.initialTheme = theme;
     root.classList.add('prepaint');
-    try {
-      var theme = new URLSearchParams(location.search).get('theme') ||
-        sessionStorage.getItem('asu-archive-live') || localStorage.getItem('asu-archive-theme');
-      if (theme === 'night' || theme === 'scifi') root.classList.add('dark');
-    } catch (_) {}
-    document.addEventListener('DOMContentLoaded', function () {
-      root.classList.remove('prepaint', 'dark');
+    root.classList.toggle('dark', dark);
+    root.style.colorScheme = dark ? 'dark' : 'light';
+    if (dark) document.querySelector('meta[name="theme-color"]').content = '#10151c';
+    window.addEventListener('DOMContentLoaded', function () {
+      root.classList.remove('prepaint');
     }, { once: true });
   })(document.documentElement);
 </script>
