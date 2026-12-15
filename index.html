@@ -3,10 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#0a0a0b">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f1f4f6">
+<script>
+  // 首次绘制沿用上一页的过渡底色，避免短暂显示未初始化的档案。
+  (function (root) {
+    root.classList.add('prepaint');
+    try {
+      var theme = new URLSearchParams(location.search).get('theme') ||
+        sessionStorage.getItem('asu-archive-live') || localStorage.getItem('asu-archive-theme');
+      if (theme === 'night' || theme === 'scifi') root.classList.add('dark');
+    } catch (_) {}
+    document.addEventListener('DOMContentLoaded', function () {
+      root.classList.remove('prepaint', 'dark');
+    }, { once: true });
+  })(document.documentElement);
+</script>
 <title>A_SU ARCHIVE · 双人设定档案</title>
-<meta name="description" content="A_su 与 蒲瓜 的双人设定图集档案站 —— 本地演示。">
+<meta name="description" content="阿苏与蒲瓜的角色设定和双人图集。">
 <link rel="icon" href="assets/favicon.svg?v=2" type="image/svg+xml">
 
 <link rel="stylesheet" href="assets/css/style.css">
@@ -17,72 +31,85 @@
 
 
 <header class="topbar" id="topbar">
-  <a class="brand" href="index.html" aria-label="A_SU ARCHIVE 首页">
-    <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true">
-      <path d="M16 2.5 L29.5 16 L16 29.5 L2.5 16 Z" fill="none" stroke="#ffd400" stroke-width="1.3"/>
-      <path d="M16 9 L23 16 L16 23 L9 16 Z" fill="#ffd400" fill-opacity=".85"/>
+  <a class="brand" href="index.html" aria-label="A_SU &amp; PUGUA 首页">
+    <svg class="brand__mark" viewBox="0 0 42 36" fill="currentColor" aria-hidden="true">
+      <path d="M1 32 17 4h7L8 32H1Zm11 0L28 4l3.6 6.4L19.5 32H12Z"/>
+      <path d="m25 27 4-7 3 5.5h5l3.6 6.5H22Z"/>
     </svg>
-    <span class="brand__text">
-      <span class="brand__en" data-label="brandEn">A_SU ARCHIVE</span>
-      <span class="brand__cn" data-label="brandCn">设定档案</span>
-    </span>
+    <span class="brand__en" data-label="brandEn">A_SU&amp;PUGUA ARCHIVE</span>
   </a>
   <nav class="nav" aria-label="主导航">
-    <a href="#index" data-short="IDX" data-label-short="navShort.home"><span data-label="nav.home">首页 INDEX</span></a>
-    <a href="#together" data-short="DUO" data-label-short="navShort.cur"><span data-label="nav.cur">双人 TOGETHER</span></a>
-    <a href="#about" data-short="ABT" data-label-short="navShort.about"><span data-label="nav.about">关于 ABOUT</span></a>
+    <a href="#index" data-short="IDX" data-label-short="navShort.home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M2 13 15 2h3l12 11v2h-4v14h-8V19h-5v10H6V15H2Z"/></svg>
+      <span data-label="nav.home">首页</span></a>
+    <a href="#together" data-short="DUO" data-label-short="navShort.cur">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M7 3h23v20h-2V5H7ZM2 8h23v20H2Zm3 3v13l6-7 4 4 3-3 4 4V11Zm13 1.5a2 2 0 1 0 .1 4 2 2 0 0 0-.1-4Z"/></svg>
+      <span data-label="nav.cur">双人图集</span></a>
+    <a href="#about" data-short="ABT" data-label-short="navShort.about">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M3 3h20l6 6v20H3Zm11 5v4h4V8Zm0 7v9h4v-9Z"/></svg>
+      <span data-label="nav.about">关于</span></a>
   </nav>
-  <button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false" aria-label="切换到夜晚模式">
-    <span class="theme-toggle__dot" aria-hidden="true"></span>
-    <span class="theme-toggle__label">DAY</span>
-  </button>
-        <button class="pair-toggle" id="pairToggle" type="button" aria-pressed="false" aria-label="把白天/夜晚换成天域/星空">
-          <span class="pair-toggle__mark" aria-hidden="true">?</span>
-          <span class="pair-toggle__label">???</span>
-        </button>
-  <div class="topbar__meta" data-label="topMeta">LOCAL DEMO</div>
+  <div class="theme-tools">
+    <button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false" aria-label="切换到夜晚">
+      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4M4 4l3 3m10 10 3 3M4 20l3-3M17 7l3-3"/></svg>
+      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z"/></svg>
+    </button>
+    <button class="pair-toggle" id="pairToggle" type="button" aria-pressed="false" aria-label="切换主题组">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 8 10-5 10 5-10 5Zm0 5 10 5 10-5M2 17l10 5 10-5"/></svg>
+    </button>
+  </div>
 </header>
 
 <main class="shell">
 
   <section class="hero" id="index">
-    <div class="hero__bg">
-      <img class="hero__slide is-on" id="heroImg" alt="双人插画" loading="eager">
-      <img class="hero__slide" id="heroImg2" alt="" loading="eager">
-    </div>
-    <div class="hero__nav" id="heroNav">
-      <button type="button" class="hero__arrow" data-dir="-1" aria-label="上一张">&#8249;</button>
-      <button type="button" class="hero__arrow" data-dir="1" aria-label="下一张">&#8250;</button>
-      <span class="hero__dots" id="heroDots" aria-hidden="true"></span>
-    </div>
-    <div class="hero__scrim"></div>
-    <div class="hero__grid"></div>
-
-    <div class="wrap hero__inner">
-      <div class="hero__rail">SETTING ARCHIVE — A_SU / PUGUA</div>
-
-      <p class="hero__tag"><i class="rhombus"></i><span id="heroLabel">CHARACTER ARCHIVE</span></p>
-      <h1 class="hero__title" id="heroTitle"></h1>
-      <p class="hero__cn" id="heroCn"></p>
-      <p class="hero__lead" id="heroLead"></p>
-      <div class="hero__stats" id="heroStats"></div>
-
-      <div class="hero__actions">
-        <a class="btn btn--ghost" href="#together"><span data-label="buttons.cur">双人图集</span> <span class="arw">&rarr;</span></a>
-        <a class="btn btn--ghost" href="#about"><span data-label="buttons.about">关于本站</span> <span class="arw">&rarr;</span></a>
+    <div class="hero__stage">
+      <div class="hero__bg">
+        <div class="hero__frame"><img class="hero__slide is-on" id="heroImg" alt="双人插画" fetchpriority="high"></div>
+        <div class="hero__frame"><img class="hero__slide" id="heroImg2" alt=""></div>
       </div>
-
-      <div class="duo" id="duo">
-        <div class="duo__head">
-          <span data-label-html="indexHead">INDEX :// <b>选择角色</b></span>
-          <span id="duoCue" data-label="hints.duo">悬停预览 · 点一下展开详情 · 再点一下进入档案</span>
+      <div class="hero__scrim"></div>
+      <div class="hero__grid"></div>
+      <svg class="hero__monogram" viewBox="0 0 42 36" aria-hidden="true">
+        <defs>
+          <pattern id="hatch" width=".48" height=".48" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">
+            <rect width=".12" height=".48" fill="currentColor"/>
+          </pattern>
+        </defs>
+        <path fill="url(#hatch)" d="M1 32 17 4h7L8 32H1Zm11 0L28 4l3.6 6.4L19.5 32H12Z"/>
+        <path fill="currentColor" d="m25 27 4-7 3 5.5h5l3.6 6.5H22Z"/>
+      </svg>
+      <div class="wrap hero__inner">
+        <div class="hero__copy">
+          <p class="hero__cn" id="heroCn"></p>
+          <h1 class="hero__title" id="heroTitle"></h1>
+          <div class="hero__actions">
+            <a class="btn btn--ghost" href="#together"><span data-label="buttons.cur">双人图集</span> <span class="arw">&rarr;</span></a>
+            <a class="btn btn--ghost" href="#about"><span data-label="buttons.about">关于本站</span> <span class="arw">&rarr;</span></a>
+          </div>
         </div>
-        <div class="duo__row" id="duoRow"></div>
+        <div class="hero__nav" id="heroNav" role="group" aria-label="切换插画">
+          <button type="button" class="hero__arrow" data-dir="-1" aria-label="上一张">&#8592;</button>
+          <span class="hero__position" id="heroPosition"></span>
+          <span class="hero__dots" id="heroDots"></span>
+          <button type="button" class="hero__arrow" data-dir="1" aria-label="下一张">&#8594;</button>
+          <button type="button" class="hero__play" id="heroPlay" aria-label="暂停轮播">
+            <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path class="pause" d="M4 3h4v14H4zm8 0h4v14h-4z"/>
+              <path class="play" d="M5 2v16l12-8z"/>
+            </svg>
+          </button>
+        </div>
+        <div class="duo" id="duo">
+          <div class="duo__row" id="duoRow" role="group" aria-label="角色"></div>
+        </div>
       </div>
-      <div class="duo__detail" id="duoDetail"></div>
     </div>
-
-    <div class="hero__cue"><i></i>SCROLL</div>
+    <div class="wrap">
+      <div class="duo__detail" id="duoDetail" inert>
+        <div class="duo__viewport"></div>
+      </div>
+    </div>
   </section>
 
   <section class="section section--tight" id="together">
@@ -90,13 +117,9 @@
       <div class="section-head" data-reveal>
         <div class="section-head__idx"><i></i>01</div>
         <div class="section-head__t"><h2 data-label="heads.cur.cn">双人</h2><span data-label="heads.cur.en">TOGETHER</span></div>
-        <div class="section-head__meta">SHARED ARTWORK</div>
+        <span class="section-head__meta" id="shotsCount"></span>
       </div>
       <div class="shots" id="shots"></div>
-      <div class="shots__more" data-reveal>
-        <span id="shotsMore"></span>
-        <span data-label="hints.shots">点击查看大图 · ← → 切换 · ESC 关闭</span>
-      </div>
     </div>
   </section>
 
@@ -105,7 +128,10 @@
       <div class="section-head" data-reveal>
         <div class="section-head__idx"><i></i>02</div>
         <div class="section-head__t"><h2 id="aboutTitle">关于</h2><span id="aboutSub">ABOUT THIS ARCHIVE</span></div>
-        <div class="section-head__meta" data-label="aboutMeta">DEMO BUILD</div>
+      </div>
+      <div class="about__intro" data-reveal>
+        <p id="heroLead"></p>
+        <div class="hero__stats" id="heroStats"></div>
       </div>
       <div class="about">
         <div class="about__text" id="aboutText" data-reveal></div>
@@ -115,30 +141,13 @@
   </section>
 
   <footer class="foot wrap">
-    <div class="foot__l">
-      <svg class="foot__mark" viewBox="0 0 32 32" aria-hidden="true">
-        <path d="M16 2.5 L29.5 16 L16 29.5 L2.5 16 Z" fill="none" stroke="#ffd400" stroke-width="1.4"/>
-        <path d="M16 9 L23 16 L16 23 L9 16 Z" fill="#ffd400" fill-opacity=".8"/>
-      </svg>
-      <span class="foot__t" data-label="footer.tagline">A_SU ARCHIVE — 本地演示 · 非官方同人档案</span>
-    </div>
-    <div class="foot__r">
-      <span data-label="footer.source">SOURCE · D:\Asu\A_su的设定图集</span>
-      <span><i style="font-style:normal" data-label="footer.build">BUILD ·</i> <span id="footVer">v0.1.0-demo</span></span>
-        <span class="foot__credit"><a href="https://github.com/2428591372asu-cpu/asu-archive/blob/main/CONTRIBUTORS.md" target="_blank" rel="noopener" data-label="footer.credit">CONTRIBUTORS</a></span>
-    </div>
-  </footer>
-
-    <div class="foot-meta wrap">
-    <a class="counter js-counter"
-       href="https://github.com/journey-ad/Moe-counter" target="_blank" rel="noopener noreferrer"
-       title="Moe-counter 浏览量">
-      <span class="counter__label">VISITORS</span>
+    <span class="foot__t" data-label="footer.tagline">A_SU &amp; PUGUA</span>
+    <a class="counter js-counter" href="https://github.com/journey-ad/Moe-counter" target="_blank" rel="noopener noreferrer" aria-label="访问量 · Moe-counter">
       <img class="counter__img js-moe" alt="访问量" decoding="async" referrerpolicy="no-referrer">
-      <span class="counter__fallback js-counter-fallback"><b class="js-count">—</b> 次 · 本地计数</span>
+      <span class="counter__fallback js-counter-fallback" hidden aria-label="本地访问次数"><b class="js-count">—</b></span>
     </a>
-    <span class="counter__note">COUNT BY MOE-COUNTER</span>
-  </div>
+    <a class="foot__credit" href="https://github.com/2428591372asu-cpu/asu-archive/blob/main/CONTRIBUTORS.md" target="_blank" rel="noopener" data-label="footer.credit">贡献者 ↗</a>
+  </footer>
 </main>
 
 <noscript>

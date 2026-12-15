@@ -33,7 +33,14 @@ const GALLERY_MAP = GAL_IDX.map;
 const pad2 = (n) => String(n).padStart(2, '0');
 const EXPECT = (() => {
   const files = new Set();
-  ARCHIVE.characters.forEach((c) => c.images.forEach((i) => files.add(i.file)));
+  const groups = ARCHIVE.characters.map(c => [c.id, c.images]);
+  groups.push(['together', ARCHIVE.together]);
+  for (const [id, fallback] of groups) {
+    const items = GALLERY_INDEX?.[id] || fallback;
+    for (const item of items) {
+      for (const file of item.files || [item.file]) files.add(GALLERY_MAP?.[file] || file);
+    }
+  }
   const byId = {};
   ARCHIVE.characters.forEach((c) => {
     const catCount = {};
@@ -89,6 +96,13 @@ function on(method, fn) {
   if (!listeners.has(method)) listeners.set(method, []);
   listeners.get(method).push(fn);
 }
+/* 展开后，角色索引和副标题必须留在固定顶栏下方。 */
+const clearOfHeader = `(element) => {
+  const r = element.getBoundingClientRect();
+  const bar = document.querySelector('.topbar').getBoundingClientRect();
+  return r.top >= 0 && r.left >= 0 && r.right <= innerWidth &&
+    r.top >= bar.bottom;
+}`;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 let cur = null;
@@ -156,7 +170,15 @@ const SCROLL_ALL = `(async () => {
 const BROKEN = `(() => {
   const all = [...document.images];
   /* 没有 src 的（比如还没轮到的轮换层）不算坏图 */
-  const withSrc = all.filter(i => i.getAttribute('src'));
+  const withSrc = all.filter(i => {
+    if (!i.getAttribute('src')) return false;
+    /* 第三方计数失败时，确认破图已隐藏且本地计数实际可见。 */
+    if (i.matches('.js-moe[hidden]') && !i.getClientRects().length) {
+      const fallback = i.closest('.js-counter')?.querySelector('.js-counter-fallback');
+      if (fallback?.getClientRects().length) return false;
+    }
+    return true;
+  });
   return { total: all.length,
     broken: withSrc.filter(i => i.complete && i.naturalWidth === 0).map(i => i.dataset.file || i.src) };
 })()`;
@@ -197,7 +219,14 @@ async function runPage(name, url, kind, opts) {
   const result = { name, url, docHeight };
   result.checks = await evaluate(sessionId, `({
     title: document.title,
-    bootRemoved: !document.querySelector('#boot'),
+    introRemoved: !document.querySelector('.intro'),
+    headerAcrossTop: (() => {
+      const bar = document.querySelector('.topbar').getBoundingClientRect();
+      return bar.top === 0 && bar.left === 0 && bar.width === document.documentElement.clientWidth &&
+        bar.height < 100 && getComputedStyle(document.querySelector('.topbar')).flexDirection === 'row';
+    })(),
+    fixedHeader: getComputedStyle(document.querySelector('.topbar')).position === 'fixed',
+    overflow: document.documentElement.scrollWidth > innerWidth,
     broken: (${BROKEN}),
     fontBahnschrift: document.fonts.check('16px "Bahnschrift SemiCondensed"'),
     fontNoto: document.fonts.check('16px "Noto Sans SC"'),
@@ -213,6 +242,11 @@ async function runPage(name, url, kind, opts) {
     Object.assign(result.checks, await evaluate(sessionId, `({
       duoItems: document.querySelectorAll('.duo__item').length,
       duoNames: [...document.querySelectorAll('.duo__name')].map(e => e.textContent),
+      selectorVisible: document.querySelector('#duoRow').getBoundingClientRect().bottom <= innerHeight,
+      controlsClear: document.querySelector('#heroNav').getBoundingClientRect().bottom <=
+        document.querySelector('#duoRow').getBoundingClientRect().top,
+      glass: getComputedStyle(document.querySelector('.hero__actions .btn'), '::before').backdropFilter,
+      instructions: /选择角色|本地演示|点击查看大图|展开详情|LOCAL DEMO|BUILD ·/.test(document.body.innerText),
       rosterGone: document.querySelector('#roster') === null,
       heroIndexGone: document.querySelector('#heroIndex') === null,
     plusLayer: !!document.querySelector('.plus-field'),
@@ -229,6 +263,8 @@ async function runPage(name, url, kind, opts) {
       arrows: document.querySelectorAll('.hero__arrow').length,
       revealed: document.querySelectorAll('[data-reveal].is-in').length,
       theme: document.body.dataset.theme || null,
+      headingColor: getComputedStyle(document.querySelector('.hero__title-l1')).color,
+      subtitleColor: getComputedStyle(document.querySelector('.hero__title-l2')).color,
       accentDefault: getComputedStyle(document.body).getPropertyValue('--accent').trim()
     })`));
 
@@ -240,6 +276,7 @@ async function runPage(name, url, kind, opts) {
       return { open: !!lb && lb.classList.contains('is-open'),
         file: (document.querySelector('#lbImg').getAttribute('src') || '').split('/').pop(),
         title: document.querySelector('#lbTitle').textContent,
+        titleColor: getComputedStyle(document.querySelector('#lbTitle')).color,
         counter: document.querySelector('#lbCount').textContent + '/' + document.querySelector('#lbTotal').textContent,
         nav: [document.querySelector('#lbPrev').disabled, document.querySelector('#lbNext').disabled] };
     })()`);
@@ -258,10 +295,18 @@ async function runPage(name, url, kind, opts) {
       return { h: Math.round(d.getBoundingClientRect().height),
         side: d.dataset.side,
         openClass: d.classList.contains('is-open'),
+        visible: d.getBoundingClientRect().bottom <= innerHeight &&
+          (${clearOfHeader})(it),
         expanded: it.getAttribute('aria-expanded'),
-        cue: it.querySelector('.duo__cue').textContent,
+        cue: it.getAttribute('aria-label'),
+        enterVisible: getComputedStyle(it.querySelector('.duo__cue .enter')).display !== 'none',
         latin: d.querySelector('.duo__latin')?.textContent,
         accent: getComputedStyle(document.body).getPropertyValue('--accent').trim(),
+        gap: d.getBoundingClientRect().top - document.querySelector('#duoRow').getBoundingClientRect().bottom,
+        hasCloseButton: !!d.querySelector('.duo__close'),
+        headingColor: getComputedStyle(document.querySelector('.hero__title-l1')).color,
+        subtitleColor: getComputedStyle(document.querySelector('.hero__title-l2')).color,
+        subtitleVisible: (${clearOfHeader})(document.querySelector('.hero__title-l2')),
         cta: d.querySelector('.duo__cta a')?.getAttribute('href') };
     })()`);
     await screenshot(sessionId, `${OUTDIR}/${name}--expanded.png`, false);
@@ -275,6 +320,11 @@ async function runPage(name, url, kind, opts) {
       return { side: d.dataset.side, latin: d.querySelector('.duo__latin')?.textContent,
         expanded: it.getAttribute('aria-expanded'),
         accent: getComputedStyle(document.body).getPropertyValue('--accent').trim(),
+        gap: d.getBoundingClientRect().top - document.querySelector('#duoRow').getBoundingClientRect().bottom,
+        hasCloseButton: !!d.querySelector('.duo__close'),
+        headingColor: getComputedStyle(document.querySelector('.hero__title-l1')).color,
+        subtitleColor: getComputedStyle(document.querySelector('.hero__title-l2')).color,
+        subtitleVisible: (${clearOfHeader})(document.querySelector('.hero__title-l2')),
         h: Math.round(d.getBoundingClientRect().height) };
     })()`);
     await screenshot(sessionId, `${OUTDIR}/${name}--expanded-right.png`, false);
@@ -284,6 +334,27 @@ async function runPage(name, url, kind, opts) {
     await sleep(800);
     result.duoClosed = await evaluate(sessionId,
       `Math.round(document.querySelector('#duoDetail').getBoundingClientRect().height)`);
+
+    result.closedColor = await evaluate(sessionId,
+      "getComputedStyle(document.querySelector('.hero__title-l2')).color");
+
+    /* 快速连点时，只有最后一张应留在台上，回到第 1 张后再检查主题。 */
+    await evaluate(sessionId, `(() => {
+      document.querySelector('#heroPlay').click();
+      const thumbs = document.querySelectorAll('.hero__thumb');
+      thumbs[thumbs.length - 1].click();
+      thumbs[0].click();
+      document.querySelector('.hero__arrow[data-dir="1"]').click();
+    })()`);
+    await sleep(1050);
+    result.carousel = await evaluate(sessionId, `({
+      count: document.querySelectorAll('.hero__thumb').length,
+      active: [...document.querySelectorAll('.hero__thumb')].findIndex(b => b.getAttribute('aria-pressed') === 'true'),
+      visible: [...document.querySelectorAll('.hero__slide')].filter(i => +getComputedStyle(i).opacity > 0).length,
+      paused: document.querySelector('.hero__meter').getAnimations()[0]?.playState
+    })`);
+    await evaluate(sessionId, `document.querySelector('.hero__thumb').click(); 1`);
+    await sleep(850);
 
     const fxProbe = `(() => {
       const g = (s) => { const e = document.querySelector(s); if (!e) return 'none';
@@ -296,7 +367,7 @@ async function runPage(name, url, kind, opts) {
     /* ---- 主题组：白天/夜晚  ⇄  天域/星空 ---- */
     result.pairBtn = await evaluate(sessionId, `({
       exists: !!document.querySelector('#pairToggle'),
-      label: document.querySelector('.pair-toggle__label').textContent.trim(),
+      label: document.querySelector('#pairToggle').getAttribute('aria-label'),
       pressed: document.querySelector('#pairToggle').getAttribute('aria-pressed'),
       oldGone: document.querySelector('#skinToggle') === null &&
                document.querySelector('#heavenToggle') === null
@@ -310,7 +381,7 @@ async function runPage(name, url, kind, opts) {
     result.fxNight = await evaluate(sessionId, fxProbe);
     result.toggle = await evaluate(sessionId, `({
       theme: document.body.dataset.theme,
-      label: document.querySelector('.theme-toggle__label').textContent,
+      label: document.querySelector('#themeToggle').getAttribute('aria-label'),
       pressed: document.querySelector('#themeToggle').getAttribute('aria-pressed'),
       bg: getComputedStyle(document.body).backgroundColor
     })`);
@@ -321,7 +392,7 @@ async function runPage(name, url, kind, opts) {
     await sleep(1600);
     result.scifi = await evaluate(sessionId, `({
       theme: document.body.dataset.theme,
-      label: document.querySelector('.theme-toggle__label').textContent,
+      label: document.querySelector('#themeToggle').getAttribute('aria-label'),
       pairOn: document.querySelector('#pairToggle').classList.contains('is-on'),
       pairPressed: document.querySelector('#pairToggle').getAttribute('aria-pressed'),
       stars: !!document.querySelector('.sf-stars'),
@@ -337,14 +408,16 @@ async function runPage(name, url, kind, opts) {
     await sleep(1600);
     result.heaven = await evaluate(sessionId, `({
       theme: document.body.dataset.theme,
-      label: document.querySelector('.theme-toggle__label').textContent,
+      label: document.querySelector('#themeToggle').getAttribute('aria-label'),
       stage: !!document.querySelector('.hv-stage'),
       disc: !!document.querySelector('.hv-disc'),
       rings: document.querySelectorAll('.hv-ring').length,
       frames: document.querySelectorAll('.hv-frame').length,
+      fixedHeader: getComputedStyle(document.querySelector('.topbar')).position === 'fixed',
       dims: document.querySelectorAll('.hv-dim').length,
       floats: !!document.querySelector('.hv-float'),
       orbit: !!document.querySelector('.hv-orbit'),
+      decorationsSilent: !document.querySelector('.hv-stage').textContent.trim(),
       feathers: !!document.querySelector('.hv-feathers'),
       shards: document.querySelectorAll('.hv-shard').length,
       trail: !!document.querySelector('.hv-trail'),
@@ -358,7 +431,7 @@ async function runPage(name, url, kind, opts) {
     await sleep(1500);
     result.pairBack = await evaluate(sessionId, `({
       theme: document.body.dataset.theme,
-      label: document.querySelector('.theme-toggle__label').textContent,
+      label: document.querySelector('#themeToggle').getAttribute('aria-label'),
       pairOn: document.querySelector('#pairToggle').classList.contains('is-on')
     })`);
   }
@@ -488,16 +561,25 @@ report.nav = await testNavigate();
 const idx = report.index.checks;
 expect('index.duoItems', idx.duoItems, ARCHIVE.characters.length);
 expect('index.duoNames', idx.duoNames, EXPECT.duoNames);
+expect('index.selectorVisible', idx.selectorVisible, true);
+expect('index.controlsClear', idx.controlsClear, true);
+expect('index.lightbox.titleColor', report.index.lightbox.titleColor, 'rgb(244, 246, 249)');
+expect('index.duoOpen.visible', report.index.duoOpen.visible, true);
+expect('heaven.fixedHeader', report.index.heaven.fixedHeader, true);
 expect('index.rosterGone', idx.rosterGone, true);
 expect('index.heroIndexGone', idx.heroIndexGone, true);
 expect('index.detailClosed', idx.detailClosed, true);
 expect('index.shots', idx.shots, (GALLERY_INDEX && GALLERY_INDEX.together) ? Math.min(8, GALLERY_INDEX.together.length) : ARCHIVE.together.length);
 expect('index.specRows', idx.specRows, ARCHIVE.about && ARCHIVE.about.table ? ARCHIVE.about.table.length : 0);
-expect('index.stats', idx.stats, [EXPECT.chars, EXPECT.files, EXPECT.cats, EXPECT.slots]);
+expect('index.stats', idx.stats, [EXPECT.chars, EXPECT.files, EXPECT.cats]);
 expect('index.slides', idx.slides, 2);   /* 轮换只占两个图层，张数看下面的 slideList */
 expect('index.slideList>=2', ARCHIVE.hero.slides.length >= 2, true);
 expect('index.slideOn', idx.slideOn, 1);
 expect('index.arrows', idx.arrows, 2);
+expect('index.carousel.count', report.index.carousel.count, ARCHIVE.hero.slides.length);
+expect('index.carousel.active', report.index.carousel.active, 1);
+expect('index.carousel.visible', report.index.carousel.visible, 1);
+expect('index.carousel.paused', report.index.carousel.paused, 'paused');
 const slide0 = (typeof ARCHIVE.hero.slides[0] === 'string' ? ARCHIVE.hero.slides[0] : ARCHIVE.hero.slides[0].file);
   expect('index.heroBg', idx.heroBg, (GALLERY_MAP && GALLERY_MAP[slide0]) ? GALLERY_MAP[slide0].split('/').pop() : slide0);
 expect('index.lightbox.open', report.index.lightbox.open, true);
@@ -510,17 +592,29 @@ expect('index.duoOpen.expanded', report.index.duoOpen.expanded, 'true');
 expect('index.duoOpen.latin', report.index.duoOpen.latin, ARCHIVE.characters[0].latin);
 expect('index.duoOpen.cta', report.index.duoOpen.cta, 'character.html?id=a-su');
 expect('index.duoOpen.height>150', report.index.duoOpen.h > 150, true);
-expect('index.duoOpen.cue', report.index.duoOpen.cue, '进入档案 \u2192');
+expect('index.duoOpen.cue', report.index.duoOpen.cue, ARCHIVE.characters[0].name + '，' + ARCHIVE.labels.hints.cueEnter);
+expect('index.duoOpen.enterVisible', report.index.duoOpen.enterVisible, true);
+expect('index.instructions', idx.instructions, false);
+expect('index.glass', idx.glass.includes('blur('), true);
 expect('index.duoSwitch.side', report.index.duoSwitch.side, 'right');
 expect('index.duoSwitch.latin', report.index.duoSwitch.latin, ARCHIVE.characters[1].latin);
 expect('index.duoSwitch.expanded', report.index.duoSwitch.expanded, 'true');
 expect('index.duoClosed.height', report.index.duoClosed, 0);
+expect('index.resetSubtitle', report.index.closedColor, idx.subtitleColor);
+for (const [state, color] of [['duoOpen', 'rgb(47, 128, 189)'], ['duoSwitch', 'rgb(139, 163, 31)']]) {
+  const preview = report.index[state];
+  expect(state + '.headingColor', preview.headingColor, idx.headingColor);
+  expect(state + '.subtitleColor', preview.subtitleColor, color);
+  expect(state + '.subtitleVisible', preview.subtitleVisible, true);
+  expect(state + '.gap', preview.gap, 0);
+  expect(state + '.hasCloseButton', preview.hasCloseButton, false);
+}
 expect('index.theme', idx.theme, 'day');
 expect('index.accentDefault（默认灰）', idx.accentDefault, '#8d97a3');
 expect('index.duoOpen.accent（选中变蓝）', report.index.duoOpen.accent, '#2f80bd');
 expect('index.duoSwitch.accent（切换变黄绿）', report.index.duoSwitch.accent, '#8ba31f');
 expect('index.toggle.theme', report.index.toggle.theme, 'night');
-expect('index.toggle.label', report.index.toggle.label, 'NIGHT');
+expect('index.toggle.label', report.index.toggle.label, '切换到白天');
 expect('index.toggle.pressed', report.index.toggle.pressed, 'true');
 expect('index.toggle.bg（主题黑）', report.index.toggle.bg, 'rgb(8, 9, 11)');
 expect('pairBack.theme（整组换回白天）', report.index.pairBack.theme, 'day');
@@ -533,14 +627,14 @@ expect('pairBack.theme（整组换回白天）', report.index.pairBack.theme, 'd
     expect('night.fx.' + k + '（应为 0）', report.index.fxNight[k], '0');
   });
   expect('pairBtn.exists', report.index.pairBtn.exists, true);
-  expect('pairBtn.label', report.index.pairBtn.label, '???');
+  expect('pairBtn.label', report.index.pairBtn.label, '切换到天境');
   expect('pairBtn.pressed（默认关闭）', report.index.pairBtn.pressed, 'false');
   expect('pairBtn.oldButtonsGone', report.index.pairBtn.oldGone, true);
   expect('index.plusLayer', report.index.checks.plusLayer, true);
   expect('index.plusCells > 100', report.index.checks.plusCells > 100, true);
   /* ??? 之后：夜晚 → 星空 */
   expect('index.scifi.theme', report.index.scifi.theme, 'scifi');
-  expect('index.scifi.label', report.index.scifi.label, 'STARFIELD');
+  expect('index.scifi.label', report.index.scifi.label, '切换到天境');
   expect('index.scifi.pairOn', report.index.scifi.pairOn, true);
   expect('index.scifi.pressed', report.index.scifi.pairPressed, 'true');
   expect('index.scifi.stars', report.index.scifi.stars, true);
@@ -550,7 +644,7 @@ expect('pairBack.theme（整组换回白天）', report.index.pairBack.theme, 'd
   expect('index.scifi.bg（深空底）', report.index.scifi.bg, 'rgb(4, 7, 12)');
   /* 主按钮在组内翻转：星空 → 天域 */
   expect('heaven.theme', report.index.heaven.theme, 'heaven');
-  expect('heaven.label', report.index.heaven.label, 'AETHER');
+  expect('heaven.label', report.index.heaven.label, '切换到星空');
   expect('heaven.pressed', report.index.heaven.pressed, 'false');
   expect('heaven.feathers', report.index.heaven.feathers, true);
   expect('heaven.shards >= 6', report.index.heaven.shards >= 6, true);
@@ -561,9 +655,10 @@ expect('pairBack.theme（整组换回白天）', report.index.pairBack.theme, 'd
   expect('heaven.frames >= 2', report.index.heaven.frames >= 2, true);
   expect('heaven.dims >= 2', report.index.heaven.dims >= 2, true);
   expect('heaven.floats（浮动层）', report.index.heaven.floats, true);
-  expect('heaven.orbit（环形铭文）', report.index.heaven.orbit, true);
+  expect('heaven.decorationsSilent', report.index.heaven.decorationsSilent, true);
+  expect('heaven.orbit（光环）', report.index.heaven.orbit, true);
   /* ??? 再点：整组换回白天 */
-  expect('pairBack.label', report.index.pairBack.label, 'DAY');
+  expect('pairBack.label', report.index.pairBack.label, '切换到夜晚');
   expect('pairBack.pairOn', report.index.pairBack.pairOn, false);
 expect('nav.afterFirstClick', report.nav.afterFirst, 'index.html');
 expect('nav.afterSecondClick', report.nav.afterSecond, 'character.html?id=a-su');
@@ -605,9 +700,12 @@ expect('mobile.tapOpen.infoHalfWidth', mob.tapOpen.infoWidth < 240, true);   /* 
 
 for (const [name, r] of Object.entries(report)) {
   if (!r || !r.checks) continue;
+  expect(name + '.fixedHeader', r.checks.fixedHeader, true);
+  expect(name + '.overflow', r.checks.overflow, false);
   const broken = r.checks.broken.broken;
   if (broken.length) failedAssertions.push(`${name} broken images: ${broken.join(', ')}`);
-  if (r.checks.bootRemoved === false) failedAssertions.push(`${name} boot overlay still present`);
+  expect(name + '.introRemoved', r.checks.introRemoved, true);
+  expect(name + '.headerAcrossTop', r.checks.headerAcrossTop, true);
   const errs = r.console.filter((c) => c.type === 'error');
   if (errs.length) failedAssertions.push(`${name} console errors: ${JSON.stringify(errs)}`);
   if (r.exceptions.length) failedAssertions.push(`${name} exceptions: ${JSON.stringify(r.exceptions)}`);

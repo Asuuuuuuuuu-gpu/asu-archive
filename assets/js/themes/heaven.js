@@ -1,15 +1,4 @@
-/* ==========================================================================
-   A_SU ARCHIVE — 天域主题氛围层（AETHER ATMOSPHERE）v5 · 印刷版
-   --------------------------------------------------------------------------
-   按《众生行记》图录的工艺重做整页的平面图层：
-
-   · 钴蓝圆盘 + 三道环（实线 / 虚线 / 刻度）套印在插画上
-   · 拼贴界面框、尺寸标注线、外框数字
-   · 六块碎玻璃、飘落羽毛
-   · 红色轨迹：六边形节点 + 锁定圈；采样点上长出树形分叉，
-     离主干越远越淡、越细；线描两遍（套印错位），线身微拱，线头过冲
-   只在 body[data-theme="heaven"] 时活动。
-   ========================================================================== */
+/* 天境 · 叠加日晕、拱窗、碎玻璃与羽毛，轨迹仅在当前主题下显示。 */
 (function () {
   'use strict';
 
@@ -78,7 +67,7 @@
     if (document.querySelector('.hv-stage')) return;
 
     var host =
-      document.querySelector('.hero') ||
+      document.querySelector('.hero__stage') ||
       document.querySelector('.dh') ||
       document.querySelector('main') ||
       document.body;
@@ -95,22 +84,20 @@
       '<div class="hv-ring hv-ring--b"></div>' +
       '<div class="hv-disc"></div>' +
       '<div class="hv-ring hv-ring--a"></div>' +
-      '<div class="hv-frame hv-frame--a"><b>RECORD 06</b><i>LATERANO · SANCTUM</i></div>' +
-      '<div class="hv-frame hv-frame--b"><b>PLATE 02</b><i>SETTING ARCHIVE</i></div>' +
-      '<div class="hv-dim hv-dim--h"><span>1200 · PLATE WIDTH</span></div>' +
-      '<div class="hv-dim hv-dim--v"><span>900</span></div>' +
-      '<div class="hv-no">06</div>' +
+      '<div class="hv-frame hv-frame--a"></div><div class="hv-frame hv-frame--b"></div>' +
+      '<div class="hv-dim hv-dim--h"></div><div class="hv-dim hv-dim--v"></div>' +
       '<span class="hv-reg hv-reg--tl"></span>' +
       '<span class="hv-reg hv-reg--tr"></span>' +
       '<span class="hv-reg hv-reg--bl"></span>' +
       '<span class="hv-reg hv-reg--br"></span>' +
       '<div class="hv-strip"></div>' +
-      '<div class="hv-scan"></div>' +
-      '<div class="hv-orbit" aria-hidden="true">' +
-      '<svg viewBox="0 0 400 400">' +
-      '<defs><path id="hvOrbPath" d="M200,200 m-192,0 a192,192 0 1,1 384,0 a192,192 0 1,1 -384,0"/></defs>' +
-      '<text><textPath href="#hvOrbPath" startOffset="0">LATERANO · SANCTUM · RECORD 06 · A_SU / PUGUA · PLATE 01—02 · </textPath></text>' +
-      '</svg></div>';
+      '<svg class="hv-orbit" viewBox="0 0 600 600" fill="none" stroke="currentColor">' +
+        '<circle cx="300" cy="300" r="272" stroke-dasharray="28 10 1 4 1 4"/>' +
+        '<path d="M24 300A276 276 0 0 1 300 24M300 576a276 276 0 0 0 276-276" stroke-width="2"/>' +
+        '<g fill="currentColor" stroke="none">' +
+          '<path d="M300 1l3 24 16 3-16 3-3 24-3-24-16-3 16-3zM300 546l3 23 16 3-16 3-3 23-3-23-16-3 16-3z"/>' +
+          '<path d="M6 300l19-3 3-15 3 15 19 3-19 3-3 15-3-15zM550 300l19-3 3-15 3 15 19 3-19 3-3 15-3-15z"/>' +
+        '</g></svg>';
 
     shards = SHARD_KEYS.map(function (k) {
       var el = document.createElement('div');
@@ -722,22 +709,8 @@
     });
   }
 
-  /* 章节编号：FIG. 01 / FIG. 02 …，印刷图录的图版号 */
-  function decorateSections() {
-    var heads = document.querySelectorAll('.section-head');
-    for (var i = 0; i < heads.length; i++) {
-      if (heads[i].querySelector('.hv-fig')) continue;
-      var tag = document.createElement('span');
-      tag.className = 'hv-fig';
-      tag.setAttribute('aria-hidden', 'true');
-      tag.textContent = 'FIG. ' + (i + 1 < 10 ? '0' : '') + (i + 1);
-      heads[i].appendChild(tag);
-    }
-  }
-  /* ------------------------------------------------------------- 9. 启动 */
   function boot() {
     buildStage();
-    decorateSections();
     canvas = buildCanvas('hv-feathers');
     ctx = canvas.getContext('2d', { alpha: true });
     trailCanvas = buildCanvas('hv-trail');

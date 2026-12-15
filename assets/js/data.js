@@ -525,7 +525,7 @@ window.ARCHIVE = (function () {
     },
     about: {
       title: '关于',
-      subtitle: 'ABOUT THIS ARCHIVE',
+      subtitle: 'ABOUT',
       paragraphs: [
         '所有图像以 CC-BY-NC-SA 4.0 方式分享',
         '您可以自由的使用本站的图片，只要您遵循以下规则：',
@@ -566,18 +566,18 @@ window.ARCHIVE = (function () {
         pugua: 'PUGUA'
       },
       brandCn: '设定档案',
-      topMeta: 'LOCAL DEMO',
+      topMeta: '',
       titles: {
         index: 'A_SU ARCHIVE · 双人设定档案',
         character: '角色档案 · A_SU ARCHIVE'
       },
       nav: {
-        home: '首页 INDEX',
-        cur: '双人 TOGETHER',
-        about: '关于 ABOUT',
-        idx: '索引 INDEX',
-        dossier: '档案 DOSSIER',
-        gallery: '画廊 GALLERY'
+        home: '首页',
+        cur: '双人图集',
+        about: '关于',
+        idx: '首页',
+        dossier: '档案',
+        gallery: '画廊'
       },
       navShort: {
         home: 'IDX',
@@ -608,7 +608,7 @@ window.ARCHIVE = (function () {
           en: 'GALLERY'
         }
       },
-      indexHead: 'INDEX :// 选择角色',
+      indexHead: '',
       hints: {
         duo: '左右点击以选择查看角色详情',
         shots: '点击查看大图 · ← → 切换 · ESC 关闭',
@@ -618,10 +618,10 @@ window.ARCHIVE = (function () {
         tbd: '待补充'
       },
       stats: ['角色', '图集', '分类', '预留空位'],
-      aboutMeta: 'DEMO BUILD',
+      aboutMeta: '',
       shotsMore: 'ITEMS — 点击任意一张查看大图',
       footer: {
-        tagline: 'A_SU ARCHIVE — 本地演示 · 非官方同人档案',
+        tagline: 'A_SU & PUGUA',
         source: 'SOURCE · D:\Asu\A_su的设定图集',
         build: 'BUILD ·'
       }

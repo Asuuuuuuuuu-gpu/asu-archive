@@ -19,6 +19,11 @@
 - 回归验证脚本：`tools/verify.mjs`、`tools/shot.mjs`、`tools/verify-demo.mjs`
 - 本项目的 bug 排查与修复
 
+**GPT6.3Astra**
+
+- 首页与角色档案页的视觉设计、交互动效和响应式布局优化
+- 修复角色预览、插画轮播和主题切换中的显示问题，补充浏览器回归测试
+
 ## 素材说明
 
 站内图像来自画师 Asu 的设定图集，以 CC-BY-NC-SA 4.0 方式分享。
