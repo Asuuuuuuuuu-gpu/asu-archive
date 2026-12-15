@@ -1,0 +1,373 @@
+/* 极限。角色选择和立绘保留各自的蓝、黄绿，朱红只用于操作和定位。 */
+body[data-theme="extreme"]{
+  --xt-gold:#bd8d30;
+  --xt-blue:#002fa7;
+  --xt-red:#c41e16;
+  --xt-vermilion:#e32b1a;
+  --xt-paper:#fafbf9;
+  --xt-panel:color-mix(in srgb,var(--accent-pale) 73%,var(--role-color, #2f80bd));
+  --ink:#10131a;
+  --ink-2:#303947;
+  --ink-3:#536072;
+  --line:rgb(16 19 26 / 36%);
+  --line-2:rgb(16 19 26 / 18%);
+  --index-glass:rgb(255 255 255 / 50%);
+  --image-glass:rgb(255 255 255 / 74%);
+}
+body[data-theme="extreme"],
+body[data-theme="extreme"][data-surface="char"][data-char]{ --bg:var(--xt-paper); --panel-2:white; }
+body[data-theme="extreme"] :is(.topbar,.btn,.hero__cn,.hero__nav,.dh__rule,.section,.foot){
+  --accent:var(--xt-red);
+  --accent-2:rgb(227 43 26 / 10%);
+  --accent-ink:white;
+}
+body[data-theme="extreme"] :is(.brand__mark,.section-head__idx){ --accent:var(--xt-vermilion); }
+body[data-theme="extreme"] .topbar,
+body[data-theme="extreme"] .topbar.is-stuck{
+  background:rgb(255 255 255 / 92%); border-bottom-color:var(--ink);
+}
+body[data-theme="extreme"] .theme-tools::before{
+  background:linear-gradient(90deg,var(--xt-blue) 46%,transparent 46% 54%,var(--xt-gold) 54%);
+}
+body[data-theme="extreme"] .nav a:is(:hover,:focus-visible,.is-active){ color:var(--xt-red); }
+body[data-theme="extreme"] .nav a::before{ background:var(--xt-vermilion); }
+body[data-theme="extreme"] .theme-tools .pair-toggle.is-on{
+  color:white; background:var(--xt-red); border-color:var(--xt-red);
+}
+@media (min-width:981px){
+  body[data-theme="extreme"] .nav a{ isolation:isolate; }
+  body[data-theme="extreme"] .nav a::after{
+    background:var(--xt-red); inset:-1px -8px 0;
+    clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%);
+  }
+  body[data-theme="extreme"] .nav a::before{ display:none; }
+  body[data-theme="extreme"] .nav a:is(:hover,.is-active){ color:white; }
+  body[data-theme="extreme"] .nav a:focus-visible:not(:hover,.is-active){ color:var(--xt-red); }
+}
+
+/* 玻璃按钮的右侧是独立的箭头色块。悬停时从右向左展开。 */
+body[data-theme="extreme"] .btn{
+  --tab:clamp(42px,3.9vw,64px); --fill:var(--xt-vermilion);
+  color:var(--xt-red); border-color:currentColor; font-weight:600;
+  padding-right:calc((var(--tab) - 22px) / 2); gap:calc(var(--tab) / 2 + 8px);
+  background:rgba(255,255,255,.045);
+}
+body[data-theme="extreme"] .btn::after{
+  z-index:-1; left:auto; right:-1px; width:calc(100% + 2px); transform:none;
+  background:var(--fill); transition:clip-path .28s var(--ease);
+  clip-path:polygon(calc(100% - var(--tab) + 6px) 0,100% 0,100% 100%,calc(100% - var(--tab) - 6px) 100%);
+}
+body[data-theme="extreme"] .btn .arw{ color:white; }
+body[data-theme="extreme"] .btn + .btn{
+  --tab:-6px; --fill:var(--ink);
+  color:var(--ink); padding-right:20px; gap:clamp(14px,2vw,30px);
+}
+body[data-theme="extreme"] .btn + .btn .arw{ color:inherit; }
+body[data-theme="extreme"] .btn:is(:hover,:focus-visible){ color:white; border-color:transparent; }
+body[data-theme="extreme"] .btn:is(:hover,:focus-visible)::after{
+  clip-path:polygon(0 0,100% 0,100% 100%,0 100%);
+}
+body[data-theme="extreme"] .hero__nav{ border-color:var(--ink); }
+body[data-theme="extreme"] .hero__meter{ background:var(--xt-vermilion); height:3px; }
+body[data-theme="extreme"] .hero__thumb[aria-pressed="true"]::after{ border-color:var(--xt-vermilion); }
+body[data-theme="extreme"] :is(.hero__position b,.hero__arrow,.hero__play),
+body[data-theme="extreme"] .duo .duo__item .duo__cue{ color:var(--xt-red); }
+body[data-theme="extreme"] :is(.hero__arrow,.hero__play):is(:hover,:focus-visible){
+  color:white; background:var(--xt-red);
+}
+body[data-theme="extreme"] .duo__row{ border-color:var(--ink); }
+body[data-theme="extreme"] .duo__item + .duo__item{ border-left-color:var(--line); }
+body[data-theme="extreme"] .duo__item::before{ height:4px; }
+body[data-theme="extreme"] .duo__no{ color:var(--ink); }
+body[data-theme="extreme"] .duo__no::after{ height:4px; }
+body[data-theme="extreme"] .duo__label::after{
+  height:12px; opacity:.75; mask-image:none;
+  background:repeating-linear-gradient(-60deg,currentColor 0 1px,transparent 1px 5px);
+}
+body[data-theme="extreme"] .duo__inner{ border:solid var(--ink); border-width:0 1px 1px; }
+body[data-theme="extreme"] .duo__scrim{ background:none; }
+body[data-theme="extreme"] .duo__inner::before{ opacity:.22; }
+body[data-theme="extreme"] .duo__detail{ background:var(--xt-paper); }
+body[data-theme="extreme"] .hero__title-l2{ font-weight:500; letter-spacing:.28em; }
+body[data-theme="extreme"] .hero__title-l2::after{
+  height:.25em; max-width:1.85em; opacity:.94; mask-image:none;
+  background:repeating-linear-gradient(-60deg,currentColor 0 2px,transparent 2px 6px);
+}
+body[data-theme="extreme"] .hero__cn::before,
+body[data-theme="extreme"] .dh__rule{
+  background:linear-gradient(90deg,var(--xt-vermilion) 0 58%,transparent 58% 64%,var(--xt-vermilion) 64% 77%,
+    transparent 77% 84%,var(--xt-blue) 84% 92%,transparent 92% 96%,var(--xt-gold) 96%);
+}
+body[data-theme="extreme"] .dh__cn{ color:var(--ink); font-weight:700; }
+body[data-theme="extreme"] .tag{ color:var(--ink); border-color:var(--line); font-weight:500; }
+body[data-theme="extreme"] .dh__lead{ color:var(--ink); border-left:3px solid var(--xt-vermilion); padding-left:14px; }
+body[data-theme="extreme"] .dh__mini{ align-items:center; color:var(--ink-2); font-size:12px; }
+body[data-theme="extreme"] .dh__mini span:first-child{
+  background:var(--ink); color:white; padding:1px 8px; letter-spacing:.08em;
+}
+body[data-theme="extreme"] .section-head{
+  position:relative; border-top-color:var(--ink); padding-top:20px;
+}
+body[data-theme="extreme"] .section-head::before{
+  content:""; position:absolute; left:0; top:-1px;
+  height:6px; width:clamp(150px,19vw,300px); transform:skewX(-27deg); transform-origin:left top;
+  background:linear-gradient(90deg,var(--xt-vermilion) 0 54%,transparent 54% 56%,var(--xt-blue) 56% 62%,
+    transparent 62% 64%,var(--xt-gold) 64% 67%,transparent 67%);
+}
+body[data-theme="extreme"] .section-head__idx{ color:var(--xt-red); }
+body[data-theme="extreme"] .chip:not(.is-on):is(:hover,:focus-visible){ color:var(--xt-red); border-color:currentColor; }
+
+/* 斜切边贯穿首页和档案。两条金蓝线与色带保持平行。 */
+.xt-stage,.xt-trail{
+  pointer-events:none; position:absolute; inset:0; opacity:0; color:var(--xt-blue);
+}
+.xt-stage{ z-index:0; display:none; }
+body[data-theme="extreme"] .xt-stage{ display:block; opacity:1; }
+.xt-ruling,.xt-axis,.xt-flight{ position:absolute; }
+.xt-ruling{ top:5.5%; width:clamp(150px,15vw,250px); left:var(--pad); }
+.xt-axis{ top:0; bottom:0; width:30%; left:36%; }
+.xt-axis svg{ display:block; width:100%; height:100%; }
+.xt-axis path{ vector-effect:non-scaling-stroke; }
+.xt-flight{ width:clamp(105px,10.8vw,195px); left:35%; top:12%; }
+body[data-theme="extreme"] .hero__inner::after,
+body[data-theme="extreme"] .dh__glow{ display:none; }
+body[data-theme="extreme"] .hero__inner{ position:relative; z-index:1; }
+body[data-theme="extreme"] .hero__bg img{ filter:none; }
+body[data-theme="extreme"] .hero__bg .hero__slide[data-kind="art"]:not([data-tone="soft"]){
+  filter:drop-shadow(-3px -2px white);
+}
+body[data-theme="extreme"] .dh{
+  background:var(--xt-paper); border-bottom-color:var(--ink);
+}
+body[data-theme="extreme"] .dh__plate-order .portrait__main{
+  filter:drop-shadow(-4px 0 white) drop-shadow(0 -4px white) drop-shadow(3px 1px white);
+}
+body[data-theme="extreme"] .dh__plate-order .portrait__ghost{
+  translate:12% -6%; opacity:.65; filter:brightness(0) invert(1); mask-image:none;
+}
+@media (min-width:821px){
+  body[data-theme="extreme"] .hero__stage{
+    /* 按内容最大宽度定位切线，避免超宽屏上的切线穿过字标。 */
+    --xt-span:min(30vw,calc(var(--maxw) * .3));
+    --xt-cut:calc(50% + var(--xt-span) * .2);
+    --xt-edge:polygon(0 0,var(--xt-cut) 0,calc(var(--xt-cut) - var(--xt-span) * .8) 100%,0 100%);
+    background:#f7f9fb;
+  }
+  /* 展开后收窄切线横跨的距离，同步缩小竖版插画，给两人的眼睛留出空间。 */
+  body[data-theme="extreme"][data-char] .hero__stage{ --xt-span:min(18vw,calc(var(--maxw) * .18)); }
+  body[data-theme="extreme"][data-char] .hero__bg img[data-kind="photo"].is-portrait{ object-position:50% 39%; }
+  body[data-theme="extreme"]:not([data-char]) .hero__title-l1{ font-size:min(5.4vw,10.3svh,96px); }
+  body[data-theme="extreme"] .hero__bg img[data-kind="photo"]:not(.is-portrait){
+    width:89%; left:auto; right:0;
+  }
+  body[data-theme="extreme"] .hero__bg img[data-kind="photo"].is-portrait{
+    width:calc(50% + var(--xt-span) * .6 + 16px); mask-image:none;
+  }
+  body[data-theme="extreme"] .hero__scrim::after{
+    background:var(--xt-paper);
+    clip-path:var(--xt-edge);
+  }
+  body[data-theme="extreme"] .hero__monogram{
+    opacity:.085; mask-image:none; width:56vw; left:-19%; color:#2d4469;
+  }
+  body[data-theme="extreme"] .hero__monogram path:last-child{ fill:url(#hatch); }
+  body[data-theme="extreme"] .hero__grid{
+    mask-image:none; opacity:.6; background:none; clip-path:var(--xt-edge);
+  }
+  body[data-theme="extreme"] .hero__grid::after{
+    mask-image:none; width:38%; height:17%; clip-path:polygon(0 0,100% 0,87% 100%,0 100%);
+    background:radial-gradient(rgb(0 47 167 / 20%) .8px,transparent .95px) 0 0/7px 7px;
+  }
+  .hero__stage .xt-axis{
+    width:var(--xt-span); left:calc(var(--xt-cut) - var(--xt-span) * .95 - 6px);
+  }
+  .hero__stage .xt-ruling{ left:max(var(--pad),calc((100% - var(--maxw))/2 + var(--pad))); }
+  .hero__stage .xt-flight{ left:calc(50% - min(16.5vw,294px)); top:7%; width:clamp(90px,min(9vw,16svh),180px); }
+  body[data-char] .hero__stage :is(.xt-flight,.xt-ruling){ opacity:0; }
+}
+/* 展开动画与静态裁切使用相同顶点，收尾时不会闪出矩形边。 */
+body[data-theme="extreme"] .duo__detail[data-side] .duo__art{
+  mask-image:none; width:59%;
+}
+body[data-theme="extreme"] .duo__detail[data-side="left"] .duo__art{
+  --xt-closed:polygon(0 0,15% 0,0 100%,0 100%);
+  clip-path:polygon(0 0,91% 0,76% 100%,0 100%);
+}
+body[data-theme="extreme"] .duo__detail[data-side="right"] .duo__art{
+  --xt-closed:polygon(100% 0,100% 0,100% 100%,85% 100%);
+  clip-path:polygon(24% 0,100% 0,100% 100%,9% 100%);
+}
+@media (min-width:981px){
+  body[data-theme="extreme"] .hero__frame[data-role]:not([data-role=""]):has(.is-on,.is-leaving)::before{
+    inset:0; opacity:1;
+    background:radial-gradient(rgb(16 19 26 / 18%) .8px,transparent 1px) 0 0/7px 7px,var(--stripe);
+    clip-path:polygon(59% 0,91% 0,67% 100%,35% 100%);
+  }
+  body[data-theme="extreme"] .dh .plate--head{ overflow:visible; }
+  body[data-theme="extreme"] .dh__inner::before{
+    inset:0; mask-image:none;
+    clip-path:polygon(65% 0,99% 0,75% 100%,41% 100%);
+    background:
+      radial-gradient(rgb(16 19 26 / 22%) .9px,transparent 1.1px) 0 0 / 7px 7px,
+      var(--xt-panel);
+  }
+  body[data-theme="extreme"] .dh__inner::after{
+    top:6%; left:45%; opacity:.22;
+    background:repeating-linear-gradient(-61deg,var(--ink) 0 1.5px,transparent 1.5px 4px);
+    background-clip:text; -webkit-background-clip:text;
+  }
+  .dh .xt-stage::before{
+    content:""; position:absolute; inset:0;
+    clip-path:polygon(65% 0,99% 0,84% 62.5%,50% 62.5%);
+    background:var(--xt-panel); z-index:-1;
+  }
+  .dh .xt-stage::after{
+    content:""; position:absolute; inset:0;
+    clip-path:polygon(65% 0,82% 0,41% 100%);
+    background:rgb(255 255 255 / 24%); z-index:-1;
+  }
+}
+@media (min-width:821px) and (max-width:1100px){
+  body[data-theme="extreme"] .hero__stage{ --xt-cut:57%; }
+  body[data-theme="extreme"] .hero__actions{ gap:12px; }
+  body[data-theme="extreme"] .hero__actions .btn{ padding-left:15px; min-width:0; }
+  body[data-theme="extreme"] .hero__actions .btn + .btn{ gap:16px; padding-right:14px; }
+}
+@media (min-width:821px) and (max-width:980px){
+  body[data-theme="extreme"][data-char] .hero__title-l1{ font-size:min(5.2vw,8svh); }
+  body[data-theme="extreme"] .hero__title-l2{ font-size:4.1vw; }
+}
+@media (min-width:821px) and (min-aspect-ratio:2/1){
+  body[data-theme="extreme"] .hero__thumb{ width:42px; height:32px; }
+  body[data-theme="extreme"] .hero__nav{ gap:2px; bottom:calc(74px + var(--index-space)); }
+}
+@media (max-width:980px){
+  .dh .xt-flight,.dh .xt-ruling,.dh .xt-axis{ display:none; }
+  body[data-theme="extreme"] .dh .plate--head::before{
+    content:""; position:absolute; inset:0; width:auto; height:auto; border:none;
+    background:var(--xt-panel); clip-path:polygon(38% 0,100% 0,66% 100%,4% 100%);
+  }
+}
+@media (max-width:820px){
+  .hero__stage .xt-axis,.hero__stage .xt-ruling{ display:none; }
+  .hero__stage .xt-flight{ left:5%; top:7%; width:60px; }
+  body[data-theme="extreme"] .btn{ --tab:36px; padding-right:9px; padding-left:12px; gap:22px; }
+  body[data-theme="extreme"] .btn + .btn{ padding-right:13px; gap:12px; }
+  body[data-theme="extreme"] .hero__stage .hero__scrim::after{ background:none; }
+  body[data-theme="extreme"] .hero__bg{ bottom:min(28%,270px); }
+  body[data-theme="extreme"] .hero__bg img.is-portrait{ object-position:60% 40%; }
+  body[data-theme="extreme"] .duo__detail[data-side] .duo__art{ width:46%; }
+  body[data-theme="extreme"] .hero__inner{ padding-top:max(248px,38svh); }
+  body[data-theme="extreme"] .hero__copy{ margin: auto 0 2vh; padding-bottom:0; }
+  body[data-theme="extreme"] .hero__copy::before{
+    content:""; position:absolute; z-index:-1; inset:-28px -100vw -100vh;
+    background:var(--xt-paper); border-top:2px solid var(--xt-blue); transform-origin:top center;
+    transform:skewY(-4deg); box-shadow:0 -4px var(--xt-paper),0 -6px var(--xt-gold);
+  }
+}
+@media (max-height:620px){
+  .xt-ruling,.xt-flight{ display:none; }
+}
+
+/* 轨迹位于转场、灯箱和导航下方。 */
+.xt-trail{ position:fixed; width:100%; height:100%; z-index:6; }
+body[data-theme="extreme"]:not(.is-locked) .xt-trail{ opacity:1; }
+@media (min-width:821px) and (prefers-reduced-motion:no-preference){
+  body[data-theme="extreme"] .hero__bg img[data-kind="photo"].is-portrait{
+    transition:width .5s var(--ease),object-position .5s var(--ease);
+  }
+  body[data-theme="extreme"] .hero__scrim::after,
+  body[data-theme="extreme"] .hero__grid{
+    transition:clip-path .5s var(--ease),opacity .62s var(--ease);
+  }
+  .hero__stage .xt-axis{ transition:left .5s var(--ease),width .5s var(--ease); }
+}
+@media (prefers-reduced-motion:no-preference){
+  .xt-flight,.xt-ruling{ transition:opacity .25s var(--ease); }
+  body[data-theme="extreme"].is-entering .dh__inner::before,
+  body[data-theme="extreme"].is-entering .dh .xt-stage::before,
+  body[data-theme="extreme"].is-entering .dh .xt-stage::after{
+    animation:xt-print .58s var(--layout-ease) var(--layout-at) backwards;
+  }
+  body[data-theme="extreme"].is-entering :is(.xt-axis,.xt-ruling){
+    animation:xt-draw .78s var(--layout-ease) var(--layout-at) backwards;
+  }
+  body[data-theme="extreme"].is-entering .xt-flight{
+    animation:xt-lift .65s var(--layout-ease) calc(var(--layout-at) + 180ms) backwards;
+  }
+  body[data-theme="extreme"] .duo__detail.is-open .duo__art{ animation-name:xt-open; }
+  @keyframes xt-open{ from{ clip-path:var(--xt-closed); } }
+  @keyframes xt-print{ from{ opacity:0; translate:48px 0; } }
+  @keyframes xt-draw{ from{ clip-path:inset(0 0 100%); } to{ clip-path:inset(0); } }
+  @keyframes xt-lift{ from{ opacity:0; translate:-36px 22px; } }
+}
+@media (prefers-reduced-motion:reduce){
+  .xt-trail{ display:none; }
+  body[data-theme="extreme"] .btn::after{ transition:none; }
+}
+
+/* 极限动效：斜向切换、表盘与沿分界线抵达的红色短划。 */
+.xt-dash,.xt-dial{ opacity:0; }
+@media (prefers-reduced-motion:no-preference){
+  /* 切入和切出走相反方向。保留旧快照垫底，切边两侧无需闪白。 */
+  :root:is([data-scan="extreme"],[data-scan-from="extreme"])::view-transition-new(root){
+    mask-image:none;
+    animation:xt-slice-in .76s cubic-bezier(.63,.02,.22,1) both;
+  }
+  :root[data-scan-from="extreme"]::view-transition-new(root){ animation-name:xt-slice-out; }
+  @keyframes xt-slice-in{
+    from{ clip-path:polygon(0 0,0 0,-24% 100%,0 100%); }
+    to{ clip-path:polygon(0 0,124% 0,100% 100%,0 100%); }
+  }
+  @keyframes xt-slice-out{
+    from{ clip-path:polygon(124% 0,100% 0,100% 100%,100% 100%); }
+    to{ clip-path:polygon(0 0,100% 0,100% 100%,-24% 100%); }
+  }
+  body[data-theme="extreme"] .departure__paper{ mask-image:none; }
+  body[data-theme="extreme"].is-entering{
+    --layout-ease:cubic-bezier(.35,.02,.14,1);
+    --settle:cubic-bezier(.42,.03,.13,1);
+  }
+  body[data-theme="extreme"] .intro{
+    --blue-panel:#a0d7fa; --lime-panel:#d7ed78;
+    --progress:var(--xt-vermilion); --tick:var(--ink); --guide:rgb(0 47 167 / 40%);
+    --sweep:.78s cubic-bezier(.53,.05,.23,1) .06s;
+  }
+  body[data-theme="extreme"] .intro__field{ --gap:clamp(10px,1.8vmin,22px); }
+  /* 分界线在表盘中间留白，经过字标时只露出原有的白色间隔。 */
+  body[data-theme="extreme"] .intro:not(.is-return) .intro__field::before{
+    --rail:linear-gradient(to left,var(--xt-gold) 2px,white 2px 6px,var(--xt-blue) 6px);
+    --length:calc(50% - min(10svh,14vw));
+    background:var(--rail) right top / 8px var(--length) no-repeat,
+               var(--rail) right bottom / 8px var(--length) no-repeat,var(--first);
+  }
+  body[data-theme="extreme"] .intro__caption{ font-style:italic; font-weight:700; }
+  body[data-theme="extreme"] .intro__caption small{ font-style:normal; font-weight:600; }
+  body[data-theme="extreme"] .intro__caption::before{
+    content:""; position:absolute; width:1.55em; height:.19em; left:50%; bottom:calc(100% + .44em);
+    transform:translateX(-50%) skewX(-28deg);
+    background:linear-gradient(90deg,var(--xt-vermilion) 56%,transparent 56% 63%,
+      var(--xt-vermilion) 63% 75%,transparent 75% 82%,var(--xt-blue) 82% 92%,transparent 92% 96%,var(--xt-gold) 96%);
+  }
+  body[data-theme="extreme"] .intro__progress > *{ animation:trace-progress var(--sweep) backwards; }
+  body[data-theme="extreme"] .intro__bar{ stroke-width:5px; transform:skewX(-25deg); transform-origin:200px 234px; }
+  body[data-theme="extreme"] .xt-dial{ opacity:1; }
+  .xt-needle{ transform-origin:200px 200px; animation:xt-sweep var(--sweep) both; }
+  @keyframes xt-sweep{ from{ transform:rotate(0); } to{ transform:rotate(1turn); } }
+
+  .xt-axis .xt-dash{ vector-effect:none; stroke-dasharray:.12 .012 .018 1; }
+  body[data-theme="extreme"].is-entering .xt-dash{
+    animation:xt-accelerate .74s var(--layout-ease) calc(var(--layout-at) + .22s);
+  }
+  body[data-theme="extreme"]:not(.is-entering)[data-char] .hero__stage .xt-dash{
+    animation:xt-accelerate .54s cubic-bezier(.5,.02,.2,1);
+  }
+  @keyframes xt-accelerate{
+    from{ stroke-dashoffset:.16; opacity:1; }
+    to{ stroke-dashoffset:-1; opacity:1; }
+  }
+  body[data-theme="extreme"] .duo__item.is-open .duo__label::after{
+    animation:xt-hatch .55s cubic-bezier(.2,.55,.14,1);
+  }
+  @keyframes xt-hatch{ from{ background-position:-48px 0; } }
+}

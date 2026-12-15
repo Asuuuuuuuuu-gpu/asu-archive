@@ -417,7 +417,7 @@ body{
   --button-glass:rgba(235,241,249,.04);
   --offset:1px;
 }
-body:is([data-theme="day"],[data-theme="heaven"]){
+body:is([data-theme="day"],[data-theme="extreme"]){
   --index-glass:rgba(255,255,255,.21);
   --image-glass:rgba(255,255,255,.48);
   --button-glass:rgba(255,255,255,.08);
@@ -511,7 +511,7 @@ body:is([data-theme="day"],[data-theme="heaven"]){
 }
 .duo__item:not(.is-open) .enter,.duo__item.is-open .expand{ display:none; }
 .duo__item.is-open .duo__cue{ color:var(--accent); }
-body[data-theme="day"] :is(.duo__item.is-open .duo__cue, .duo__k, .dh__crumb .cur, .field__v a){
+body:is([data-theme="day"],[data-theme="extreme"]) :is(.duo__item.is-open .duo__cue, .duo__k, .dh__crumb .cur, .field__v a){
   color:color-mix(in srgb,var(--accent) 61%,var(--ink));
 }
 
@@ -982,10 +982,10 @@ body[data-theme="day"] :is(.duo__item.is-open .duo__cue, .duo__k, .dh__crumb .cu
 }
 
 /* ==========================================================================
-   白天模式 —— 角色详情页
+   白天与极限共用浅色界面
    A_su：淡蓝 / 白    蒲瓜：黄绿 / 白
    ========================================================================== */
-body[data-theme="day"]{
+body:is([data-theme="day"],[data-theme="extreme"]){
   --bg:#f3f5f7;
   --bg-2:#ffffff;
   --panel:#ffffff;
@@ -1005,43 +1005,43 @@ body[data-theme="day"]{
   color-scheme:light;
 }
 /* 详情页各自带一点底色偏移（首页保持中性灰白） */
-body[data-theme="day"][data-surface="char"][data-char="a-su"]{ --bg:#f1f6fb; --panel-2:#f7fbfe; }
-body[data-theme="day"][data-surface="char"][data-char="pugua"]{ --bg:#f5f8e9; --panel-2:#fafcf1; }
+body:is([data-theme="day"],[data-theme="extreme"])[data-surface="char"][data-char="a-su"]{ --bg:#f1f6fb; --panel-2:#f7fbfe; }
+body:is([data-theme="day"],[data-theme="extreme"])[data-surface="char"][data-char="pugua"]{ --bg:#f5f8e9; --panel-2:#fafcf1; }
 
 /* 背景网格/扫描线换成淡墨色 */
-body[data-theme="day"]::before{
+body:is([data-theme="day"],[data-theme="extreme"])::before{
   background-image:
     linear-gradient(to right, rgba(20,44,72,.055) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(20,44,72,.055) 1px, transparent 1px);
   mask-image:radial-gradient(ellipse 120% 70% at 50% 0%, #000 20%, transparent 72%);
   -webkit-mask-image:radial-gradient(ellipse 120% 70% at 50% 0%, #000 20%, transparent 72%);
 }
-body[data-theme="day"]::after{ opacity:.22; }
+body:is([data-theme="day"],[data-theme="extreme"])::after{ opacity:.22; }
 
 /* 顶栏 / 页脚 */
-body[data-theme="day"] .topbar.is-stuck{
+body:is([data-theme="day"],[data-theme="extreme"]) .topbar.is-stuck{
   background:rgba(255,255,255,.82);
   border-bottom-color:var(--line-2);
 }
-body[data-theme="day"] .foot{ border-top-color:var(--line-2); }
-body[data-theme="day"] .topbar__meta{ color:var(--ink-4); border-left-color:var(--line-2); }
+body:is([data-theme="day"],[data-theme="extreme"]) .foot{ border-top-color:var(--line-2); }
+body:is([data-theme="day"],[data-theme="extreme"]) .topbar__meta{ color:var(--ink-4); border-left-color:var(--line-2); }
 
 /* 通用件 */
-body[data-theme="day"] .tag{ background:#fff; color:var(--ink-2); border-color:var(--line); }
-body[data-theme="day"] .section-head{ border-top-color:var(--line); }
-body[data-theme="day"] .section-head__t span{ color:var(--ink-3); }
-body[data-theme="day"] .section-head__meta{ color:var(--ink-3); }
+body:is([data-theme="day"],[data-theme="extreme"]) .tag{ background:#fff; color:var(--ink-2); border-color:var(--line); }
+body:is([data-theme="day"],[data-theme="extreme"]) .section-head{ border-top-color:var(--line); }
+body:is([data-theme="day"],[data-theme="extreme"]) .section-head__t span{ color:var(--ink-3); }
+body:is([data-theme="day"],[data-theme="extreme"]) .section-head__meta{ color:var(--ink-3); }
 
 /* ---------------- hero 排版 ---------------- */
-body[data-theme="day"] .dh{ border-bottom-color:var(--line-2); }
-body[data-theme="day"] .dh__glow{ background:radial-gradient(ellipse at 68% 42%, var(--accent-2), transparent 62%); }
-body[data-theme="day"] .dh__left{ position:relative; }
-body[data-theme="day"] .dh__crumb{ color:var(--ink-3); margin-bottom:clamp(14px,2vw,22px); }
-body[data-theme="day"] .dh__crumb a{ color:var(--ink-2); }
-body[data-theme="day"] .dh__crumb a:hover{ color:var(--accent); }
+body:is([data-theme="day"],[data-theme="extreme"]) .dh{ border-bottom-color:var(--line-2); }
+body:is([data-theme="day"],[data-theme="extreme"]) .dh__glow{ background:radial-gradient(ellipse at 68% 42%, var(--accent-2), transparent 62%); }
+body:is([data-theme="day"],[data-theme="extreme"]) .dh__left{ position:relative; }
+body:is([data-theme="day"],[data-theme="extreme"]) .dh__crumb{ color:var(--ink-3); margin-bottom:clamp(14px,2vw,22px); }
+body:is([data-theme="day"],[data-theme="extreme"]) .dh__crumb a{ color:var(--ink-2); }
+body:is([data-theme="day"],[data-theme="extreme"]) .dh__crumb a:hover{ color:var(--accent); }
 
 .dh__rule{ display:block; margin:0 0 clamp(20px,3svh,32px) 3px; }
-body[data-theme="day"] .dh__latin{
+body:is([data-theme="day"],[data-theme="extreme"]) .dh__latin{
   position:relative; z-index:2;
   font-size:clamp(56px,8vw,120px); line-height:.84; letter-spacing:-.014em;
   color:var(--ink);
@@ -1050,10 +1050,10 @@ body[data-theme="day"] .dh__latin{
 #dossier.section{
   padding-top:clamp(26px,3vw,46px); padding-bottom:clamp(20px,2.4vw,34px);
 }
-body[data-theme="day"] .dh__tags{ margin-top:clamp(16px,2vw,24px); }
-body[data-theme="day"] .dh__lead{ border-left-color:var(--line); color:var(--ink-2); }
-body[data-theme="day"] .dh__mini{ color:var(--ink-3); }
-body[data-theme="day"] .dh__mini b{ color:var(--ink); }
+body:is([data-theme="day"],[data-theme="extreme"]) .dh__tags{ margin-top:clamp(16px,2vw,24px); }
+body:is([data-theme="day"],[data-theme="extreme"]) .dh__lead{ border-left-color:var(--line); color:var(--ink-2); }
+body:is([data-theme="day"],[data-theme="extreme"]) .dh__mini{ color:var(--ink-3); }
+body:is([data-theme="day"],[data-theme="extreme"]) .dh__mini b{ color:var(--ink); }
 
 /* ---------------- 头像裁切 + 残影 ---------------- */
 .plate--head{
@@ -1061,7 +1061,7 @@ body[data-theme="day"] .dh__mini b{ color:var(--ink); }
   aspect-ratio:1/1.02; border:1px solid var(--line-2);
 }
 /* 展示位在白天模式下的通用底色（头像裁切位 / 普通立绘位共用） */
-body[data-theme="day"] .plate{
+body:is([data-theme="day"],[data-theme="extreme"]) .plate{
   border-color:var(--line-2);
   background:
     radial-gradient(ellipse 62% 48% at 50% 30%, var(--accent-2), transparent 70%),
@@ -1107,63 +1107,63 @@ body[data-theme="day"] .plate{
   background:linear-gradient(180deg, rgba(255,255,255,0), rgba(255,255,255,.86) 62%, #fff 100%);
   pointer-events:none;
 }
-body[data-theme="day"] .plate__tag{
+body:is([data-theme="day"],[data-theme="extreme"]) .plate__tag{
   color:var(--ink-2); border-color:var(--line); background:rgba(255,255,255,.82);
   -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px);
 }
-body[data-theme="day"] .plate__foot{ color:var(--ink-3); z-index:5; }
-body[data-theme="day"] .plate{ border-color:var(--line-2); }
-body[data-theme="day"] .plate__grid{ opacity:.7;
+body:is([data-theme="day"],[data-theme="extreme"]) .plate__foot{ color:var(--ink-3); z-index:5; }
+body:is([data-theme="day"],[data-theme="extreme"]) .plate{ border-color:var(--line-2); }
+body:is([data-theme="day"],[data-theme="extreme"]) .plate__grid{ opacity:.7;
   background-image:
     linear-gradient(to right, rgba(20,44,72,.05) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(20,44,72,.05) 1px, transparent 1px);
 }
-body[data-theme="day"] .plate__cross::before,
-body[data-theme="day"] .plate__cross::after{ background:rgba(20,44,72,.1); }
-body[data-theme="day"] .plate__empty{ border-color:var(--line); background:rgba(255,255,255,.65); }
-body[data-theme="day"] .plate__empty b{ color:var(--ink-3); }
-body[data-theme="day"] .plate__empty span{ color:var(--ink-4); }
+body:is([data-theme="day"],[data-theme="extreme"]) .plate__cross::before,
+body:is([data-theme="day"],[data-theme="extreme"]) .plate__cross::after{ background:rgba(20,44,72,.1); }
+body:is([data-theme="day"],[data-theme="extreme"]) .plate__empty{ border-color:var(--line); background:rgba(255,255,255,.65); }
+body:is([data-theme="day"],[data-theme="extreme"]) .plate__empty b{ color:var(--ink-3); }
+body:is([data-theme="day"],[data-theme="extreme"]) .plate__empty span{ color:var(--ink-4); }
 
 /* ---------------- 档案表 ---------------- */
-body[data-theme="day"] .field{ border-bottom-color:var(--line-2); }
-body[data-theme="day"] .field__k{ color:var(--ink-3); }
-body[data-theme="day"] .field__v a{ color:var(--accent); border-bottom-color:var(--accent-2); }
-body[data-theme="day"] .tbd{ color:var(--ink-4); border-bottom-color:var(--ink-4); }
+body:is([data-theme="day"],[data-theme="extreme"]) .field{ border-bottom-color:var(--line-2); }
+body:is([data-theme="day"],[data-theme="extreme"]) .field__k{ color:var(--ink-3); }
+body:is([data-theme="day"],[data-theme="extreme"]) .field__v a{ color:var(--accent); border-bottom-color:var(--accent-2); }
+body:is([data-theme="day"],[data-theme="extreme"]) .tbd{ color:var(--ink-4); border-bottom-color:var(--ink-4); }
 
 /* ---------------- 画廊 ---------------- */
-body[data-theme="day"] .filters{ border-bottom-color:var(--line-2); }
-body[data-theme="day"] .chip{ background:rgba(255,255,255,.28); border-color:var(--line-2); color:var(--ink-2); }
-body[data-theme="day"] .chip em{ color:var(--ink-4); }
-body[data-theme="day"] .chip:hover{ color:var(--ink); border-color:var(--line); }
-body[data-theme="day"] .chip.is-on{
+body:is([data-theme="day"],[data-theme="extreme"]) .filters{ border-bottom-color:var(--line-2); }
+body:is([data-theme="day"],[data-theme="extreme"]) .chip{ background:rgba(255,255,255,.28); border-color:var(--line-2); color:var(--ink-2); }
+body:is([data-theme="day"],[data-theme="extreme"]) .chip em{ color:var(--ink-4); }
+body:is([data-theme="day"],[data-theme="extreme"]) .chip:hover{ color:var(--ink); border-color:var(--line); }
+body:is([data-theme="day"],[data-theme="extreme"]) .chip.is-on{
   background:var(--accent); border-color:var(--accent); color:var(--accent-ink);
 }
-body[data-theme="day"] .chip.is-on em{ color:var(--accent-ink); }
-body[data-theme="day"] .chip.is-on .rhombus{ background:var(--accent-ink); }
-body[data-theme="day"] .gitem{ background:#fff; border-color:var(--line-2); }
-body[data-theme="day"] .gitem img{
+body:is([data-theme="day"],[data-theme="extreme"]) .chip.is-on em{ color:var(--accent-ink); }
+body:is([data-theme="day"],[data-theme="extreme"]) .chip.is-on .rhombus{ background:var(--accent-ink); }
+body:is([data-theme="day"],[data-theme="extreme"]) .gitem{ background:#fff; border-color:var(--line-2); }
+body:is([data-theme="day"],[data-theme="extreme"]) .gitem img{
   /* 纵横比差异太大，统一封顶，避免个别超长图把列撑爆 */
   max-height:min(66vh,620px); object-fit:cover; object-position:top center;
 }
-body[data-theme="day"] .gitem:hover{ border-color:var(--accent); }
-body[data-theme="day"] .gitem__tag{
+body:is([data-theme="day"],[data-theme="extreme"]) .gitem:hover{ border-color:var(--accent); }
+body:is([data-theme="day"],[data-theme="extreme"]) .gitem__tag{
   background:rgba(255,255,255,.92); color:var(--accent); border-color:var(--accent-2);
 }
-body[data-theme="day"] .empty-slot{
+body:is([data-theme="day"],[data-theme="extreme"]) .empty-slot{
   border-color:var(--line);
   background:repeating-linear-gradient(-45deg, rgba(20,44,72,.028) 0 1px, transparent 1px 9px);
 }
-body[data-theme="day"] .empty-slot b{ color:var(--ink-3); }
-body[data-theme="day"] .empty-slot span{ color:var(--ink-4); }
-body[data-theme="day"] .xcard{
+body:is([data-theme="day"],[data-theme="extreme"]) .empty-slot b{ color:var(--ink-3); }
+body:is([data-theme="day"],[data-theme="extreme"]) .empty-slot span{ color:var(--ink-4); }
+body:is([data-theme="day"],[data-theme="extreme"]) .xcard{
   border-color:var(--line-2);
   background:linear-gradient(100deg, var(--accent-2), transparent 62%);
 }
-body[data-theme="day"] .xcard:hover{ border-color:var(--accent); }
-body[data-theme="day"] .xcard__k{ color:var(--ink-4); }
-body[data-theme="day"] .xcard__cn{ color:var(--ink-3); }
-body[data-theme="day"] .xcard:hover .xcard__arw{ color:var(--accent); }
-body[data-theme="day"] .img-missing{
+body:is([data-theme="day"],[data-theme="extreme"]) .xcard:hover{ border-color:var(--accent); }
+body:is([data-theme="day"],[data-theme="extreme"]) .xcard__k{ color:var(--ink-4); }
+body:is([data-theme="day"],[data-theme="extreme"]) .xcard__cn{ color:var(--ink-3); }
+body:is([data-theme="day"],[data-theme="extreme"]) .xcard:hover .xcard__arw{ color:var(--accent); }
+body:is([data-theme="day"],[data-theme="extreme"]) .img-missing{
   background:repeating-linear-gradient(-45deg, rgba(20,44,72,.04) 0 1px, transparent 1px 10px), #fff;
   color:var(--ink-4);
 }
@@ -1196,34 +1196,34 @@ body:is([data-theme="night"],[data-theme="scifi"])[data-char="pugua"]{
   --accent-2:rgba(188,216,74,.16); --accent-ink:#121703;
 }
 
-/* ---------- 首页：白天 ---------- */
-body[data-theme="day"] .hero__bg img{
+/* ---------- 浅色首页 ---------- */
+body:is([data-theme="day"],[data-theme="extreme"]) .hero__bg img{
   filter:saturate(.98) brightness(1.02);
 }
-body[data-theme="day"] .hero__grid{
+body:is([data-theme="day"],[data-theme="extreme"]) .hero__grid{
   background-image:
     linear-gradient(to right, rgba(24,32,42,.05) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(24,32,42,.05) 1px, transparent 1px);
 }
-body[data-theme="day"] .shot{ background:#fff; border-color:var(--line-2); }
+body:is([data-theme="day"],[data-theme="extreme"]) .shot{ background:#fff; border-color:var(--line-2); }
 /* 展开面板：白天是浅底，插画往浅色里渐隐 */
-body[data-theme="day"] .duo__detail{ background:#eef1f4; }
-body[data-theme="day"] .duo__detail[data-side="left"] .duo__art::after{
+body:is([data-theme="day"],[data-theme="extreme"]) .duo__detail{ background:#eef1f4; }
+body:is([data-theme="day"],[data-theme="extreme"]) .duo__detail[data-side="left"] .duo__art::after{
   background:linear-gradient(90deg,
     rgba(238,241,244,0) 38%, rgba(238,241,244,.42) 66%,
     rgba(238,241,244,.95) 92%, #eef1f4 100%);
 }
-body[data-theme="day"] .duo__detail[data-side="right"] .duo__art::after{
+body:is([data-theme="day"],[data-theme="extreme"]) .duo__detail[data-side="right"] .duo__art::after{
   background:linear-gradient(270deg,
     rgba(238,241,244,0) 38%, rgba(238,241,244,.42) 66%,
     rgba(238,241,244,.95) 92%, #eef1f4 100%);
 }
-body[data-theme="day"] .duo__scrim{
+body:is([data-theme="day"],[data-theme="extreme"]) .duo__scrim{
   background:linear-gradient(180deg, rgba(238,241,244,.22) 0%,
     rgba(238,241,244,0) 26%, rgba(238,241,244,.4) 100%);
 }
-body[data-theme="day"] .duo__art img{ filter:saturate(.85) brightness(.99); }
-body[data-theme="day"] .duo__inner{ border-bottom-color:var(--line-2); }
+body:is([data-theme="day"],[data-theme="extreme"]) .duo__art img{ filter:saturate(.85) brightness(.99); }
+body:is([data-theme="day"],[data-theme="extreme"]) .duo__inner{ border-bottom-color:var(--line-2); }
 
 /* ---------- 夜晚：详情页里的展示位 ---------- */
 body[data-theme="night"] .dh__glow{
@@ -1302,8 +1302,8 @@ body[data-theme] .hero__scrim{ background:none; }
     linear-gradient(0deg,rgba(243,245,247,.70),transparent 34%);
   opacity:0;
 }
-body[data-theme="day"] .hero__scrim::before{ opacity:0; }
-body[data-theme="day"] .hero__scrim::after{ opacity:1; }
+body:is([data-theme="day"],[data-theme="extreme"]) .hero__scrim::before{ opacity:0; }
+body:is([data-theme="day"],[data-theme="extreme"]) .hero__scrim::after{ opacity:1; }
 
 /* 背景网格线用中性灰，两个主题通用 → 切换时根本不变，也就不会跳 */
 body[data-theme]::before{
@@ -1657,14 +1657,14 @@ body[data-theme="night"] .gitem:has(img.is-ready){ background:#0d0f12; }
   }
   /* 立绘是线稿感很强的图，比照片「实」；补一层雾感（提亮 + 降对比 + 极轻模糊），
      观感向照片那两张靠，同时不会把整页压暗 */
-  body[data-theme="day"] .hero__slide[data-kind="art"]{
+  body:is([data-theme="day"],[data-theme="extreme"]) .hero__slide[data-kind="art"]{
     filter:saturate(.68) brightness(1.12) contrast(.95) blur(.3px);
   }
   /* 每张图可单独调雾感：soft = 浅一档，none = 不上雾 */
-  body[data-theme="day"] .hero__slide[data-kind="art"][data-tone="soft"]{
+  body:is([data-theme="day"],[data-theme="extreme"]) .hero__slide[data-kind="art"][data-tone="soft"]{
     filter:saturate(.74) brightness(1.09) contrast(.98) blur(.2px);
   }
-  body[data-theme="day"] .hero__slide[data-kind="art"][data-tone="none"]{
+  body:is([data-theme="day"],[data-theme="extreme"]) .hero__slide[data-kind="art"][data-tone="none"]{
     filter:saturate(.84) brightness(1.06) contrast(1.03);
   }
   body[data-theme="night"] .hero__slide[data-kind="art"][data-tone="none"]{
@@ -1743,7 +1743,7 @@ body[data-theme="night"] .gitem:has(img.is-ready){ background:#0d0f12; }
 /* 内容压在点阵之上（各主题通用）：点阵永远是最底层，被遮住就遮住 */
 body .wrap,
 body .foot{ position:relative; z-index:1; }
-body[data-theme="day"] .plus-field{ opacity:.49; }
+body:is([data-theme="day"],[data-theme="extreme"]) .plus-field{ opacity:.49; }
 body[data-theme="night"] .plus-field{ opacity:.58; }
 body[data-theme="scifi"] .plus-field{ opacity:.62; }
 @media (prefers-reduced-motion:reduce){
@@ -1967,7 +1967,6 @@ body[data-theme="scifi"] .plate--head .plate__tag{
   body:is([data-theme="night"],[data-theme="scifi"]) .dh__inner::before{
     --stripe:var(--accent); opacity:.2;
   }
-  body[data-theme="heaven"] .dh__inner::before{ opacity:.28; }
   .dh__cn{ margin-top:22px; font-weight:600; }
   .dh__lead{ color:var(--ink); }
   .dh__actions{ margin-top:clamp(32px,5svh,60px); gap:18px; }

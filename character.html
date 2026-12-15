@@ -20,12 +20,15 @@
     var nav = performance.getEntriesByType('navigation')[0];
     var saved;
     try { saved = sessionStorage.getItem('asu-archive-live'); } catch (_) {}
-    if (saved !== 'heaven' && saved !== 'scifi') {
+    // 旧书签和已打开的标签页沿用原来的明亮特殊主题。
+    if (theme === 'heaven') theme = 'extreme';
+    if (saved === 'heaven') saved = 'extreme';
+    if (saved !== 'extreme' && saved !== 'scifi') {
       saved = null;
       try { saved = localStorage.getItem('asu-archive-theme'); } catch (_) {}
     }
-    if (!/^(day|night|heaven|scifi)$/.test(theme) || (saved && nav && nav.type === 'back_forward')) {
-      theme = /^(day|night|heaven|scifi)$/.test(saved) ? saved : 'day';
+    if (!/^(day|night|extreme|scifi)$/.test(theme) || (saved && nav && nav.type === 'back_forward')) {
+      theme = /^(day|night|extreme|scifi)$/.test(saved) ? saved : 'day';
     }
     var dark = theme === 'night' || theme === 'scifi';
     root.dataset.initialTheme = theme;
@@ -41,9 +44,9 @@
 <title>角色档案 · A_SU ARCHIVE</title>
 <meta name="description" content="角色档案与设定图集 —— A_SU ARCHIVE。">
 <link rel="icon" href="assets/favicon.svg?v=3" type="image/svg+xml" sizes="any">
-<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/style.css?v=extreme">
 <link rel="stylesheet" href="assets/css/themes/scifi.css">
-<link rel="stylesheet" href="assets/css/themes/heaven.css">
+<link rel="stylesheet" href="assets/css/themes/extreme.css">
 </head>
 <body data-page="character">
 
@@ -123,7 +126,7 @@
       <img class="counter__img js-moe" alt="访问量" decoding="async" referrerpolicy="no-referrer">
       <span class="counter__fallback js-counter-fallback" hidden aria-label="本地访问次数"><b class="js-count">—</b></span>
     </a>
-    <a class="foot__credit" href="https://github.com/2428591372asu-cpu/asu-archive/blob/main/CONTRIBUTORS.md" target="_blank" rel="noopener" data-label="footer.credit">贡献者 ↗</a>
+    <a class="foot__credit" href="https://github.com/asuuuuuuuuu-gpu/asu-archive/blob/main/CONTRIBUTORS.md" target="_blank" rel="noopener" data-label="footer.credit">贡献者 ↗</a>
   </footer>
 </main>
 
@@ -135,9 +138,9 @@
 
 <script src="assets/js/gallery-index.js"></script>
 <script src="assets/js/data.js"></script>
-<script src="assets/js/site.js"></script>
+<script src="assets/js/site.js?v=extreme"></script>
 <script src="assets/js/themes/atmosphere.js"></script>
-<script src="assets/js/themes/heaven.js"></script>
-<script src="assets/js/plus-field.js"></script>
+<script src="assets/js/themes/extreme.js"></script>
+<script src="assets/js/plus-field.js?v=extreme"></script>
 </body>
 </html>

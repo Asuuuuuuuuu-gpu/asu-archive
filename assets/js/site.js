@@ -91,11 +91,15 @@ function applyLabels() {
       if (departure !== veil) return;
       location.href = target.href;
     }
-    var fade = paper.animate([
+    var cover = theme === 'extreme' ? [
+      { clipPath: 'polygon(0 0,0 0,-24% 100%,0 100%)' },
+      { clipPath: 'polygon(0 0,124% 0,100% 100%,0 100%)' }
+    ] : [
       { maskPosition: '100% 0%', opacity: .35 },
       { maskPosition: '12% 0%', opacity: 1, offset: .6 },
       { maskPosition: '0% 0%', opacity: 1 }
-    ], { duration: 205, easing: 'cubic-bezier(.38,0,.4,1)', fill: 'forwards' });
+    ];
+    var fade = paper.animate(cover, { duration: 205, easing: 'cubic-bezier(.38,0,.4,1)', fill: 'forwards' });
     fade.finished.then(commit, commit);
   }
 
@@ -148,12 +152,13 @@ function applyLabels() {
   function storedTheme() {
     var live, base;
     try { live = sessionStorage.getItem(LIVE_KEY); } catch (_) {}
-    if (live === 'heaven' || live === 'scifi') return live;
+    if (live === 'heaven') return 'extreme';
+    if (live === 'extreme' || live === 'scifi') return live;
     try { base = localStorage.getItem(THEME_KEY); } catch (_) {}
     return base === 'night' || base === 'day' ? base : null;
   }
 
-  /* 白天/夜晚跨次保存，天境/星空只保留在当前标签页。 */
+  /* 白天/夜晚跨次保存，极限/星空只保留在当前标签页。 */
   function writeTheme(t) {
     if (pairOf(t) === 'other') {
       try { sessionStorage.setItem(LIVE_KEY, t); } catch (_) {}
@@ -172,15 +177,15 @@ function applyLabels() {
   }
 
   /* ---------------------------------------------------------------- 主题组
-     主题是成对的：白天的对面是夜晚，天境的对面是星空。
+     主题是成对的：白天的对面是夜晚，极限的对面是星空。
      日月图标在组内切换，图层图标切换组。 */
   var PAIRS = {
     real: { a: 'day', b: 'night', la: '白天', lb: '夜晚' },
-    other: { a: 'heaven', b: 'scifi', la: '天境', lb: '星空' }
+    other: { a: 'extreme', b: 'scifi', la: '极限', lb: '星空' }
   };
 
   function pairOf(t) {
-    return t === 'heaven' || t === 'scifi' ? 'other' : 'real';
+    return t === 'extreme' || t === 'scifi' ? 'other' : 'real';
   }
 
   function applyTheme(t) {
@@ -212,7 +217,7 @@ function applyLabels() {
     }
 
     if (window.__SF_ATMOSPHERE__) window.__SF_ATMOSPHERE__.refresh();
-    if (window.__HV_ATMOSPHERE__) window.__HV_ATMOSPHERE__.refresh();
+    if (window.__EXTREME_ATMOSPHERE__) window.__EXTREME_ATMOSPHERE__.refresh();
   }
 
   function initTheme() {
@@ -220,7 +225,7 @@ function applyLabels() {
     theme = root.dataset.initialTheme || storedTheme() || 'day';
     delete root.dataset.initialTheme;
     applyTheme(theme);
-    if (new URLSearchParams(location.search).has('theme')) {
+    if (theme === 'extreme' || new URLSearchParams(location.search).has('theme')) {
       writeTheme(theme);
       syncThemeParam(theme);
     }
@@ -246,6 +251,7 @@ function applyLabels() {
       }
       var transition = document.startViewTransition(function () {
         if (theme !== next) return;
+        root.dataset.scanFrom = document.body.dataset.theme;
         root.dataset.scan = next;
         applyTheme(next);
       });
@@ -253,6 +259,7 @@ function applyLabels() {
       function clearScan() {
         if (themeScan !== transition) return;
         delete root.dataset.scan;
+        delete root.dataset.scanFrom;
         themeScan = null;
       }
       // 连点时浏览器会拒绝上一帧的 ready，换色回调仍会执行。
@@ -266,7 +273,7 @@ function applyLabels() {
     var pt = $('#pairToggle');
     if (pt) {
       pt.addEventListener('click', function () {
-        if (pairOf(theme) === 'real') changeTheme(theme === 'night' ? 'scifi' : 'heaven');
+        if (pairOf(theme) === 'real') changeTheme(theme === 'night' ? 'scifi' : 'extreme');
         else changeTheme(theme === 'scifi' ? 'night' : 'day');
       });
     }

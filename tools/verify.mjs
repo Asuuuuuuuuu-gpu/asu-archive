@@ -361,18 +361,31 @@ async function runPage(name, url, kind, opts) {
         return getComputedStyle(e).opacity; };
       return {
         stars: g('.sf-stars'), trail: g('.sf-trail'), vign: g('.sf-vignette'),
-        stage: g('.hv-stage'), feathers: g('.hv-feathers'), shard: g('.hv-shard'), hvTrail: g('.hv-trail'), flt: g('.hv-float')
+        stage: g('.xt-stage'), xtTrail: g('.xt-trail')
       };
     })()`;
-    /* ---- 主题组：白天/夜晚  ⇄  天境/星空 ---- */
+    /* ---- 主题组：白天/夜晚  ⇄  极限/星空 ---- */
     result.pairBtn = await evaluate(sessionId, `({
       exists: !!document.querySelector('#pairToggle'),
       label: document.querySelector('#pairToggle').getAttribute('aria-label'),
       pressed: document.querySelector('#pairToggle').getAttribute('aria-pressed'),
       oldGone: document.querySelector('#skinToggle') === null &&
-               document.querySelector('#heavenToggle') === null
+               document.querySelector('#extremeToggle') === null
     })`);
 
+    // 极限要沿用原站字标、标题层级与玻璃按钮。
+    const lightLayout = `(() => {
+      const style = (selector, pseudo) => getComputedStyle(document.querySelector(selector), pseudo);
+      const button = style('.hero__actions .btn');
+      return [
+        style('.hero__title .wordmark svg').display, style('.hero__title-l1').fontFamily, style('.hero__title-l1').fontWeight,
+        style('.hero__title-l2').fontFamily, style('.section-head h2').fontFamily,
+        button.borderWidth, button.borderStyle, button.borderRadius, button.backgroundColor,
+        style('.hero__actions .btn', '::before').backdropFilter,
+        style('.duo', '::before').backdropFilter
+      ];
+    })()`;
+    result.lightLayout = await evaluate(sessionId, lightLayout);
     result.fxDay = await evaluate(sessionId, fxProbe);
 
     /* 组内翻转：白天 → 夜晚 */
@@ -403,34 +416,44 @@ async function runPage(name, url, kind, opts) {
     })`);
     await screenshot(sessionId, `${OUTDIR}/${name}--scifi.png`, false);
 
-    /* 组内翻转：星空 → 天境 */
+    /* 组内翻转：星空 → 极限 */
     await evaluate(sessionId, `document.querySelector('#themeToggle').click(); 1`);
     await sleep(1600);
-    result.heaven = await evaluate(sessionId, `({
+    result.extremeLayout = await evaluate(sessionId, lightLayout);
+    result.extreme = await evaluate(sessionId, `({
       theme: document.body.dataset.theme,
       label: document.querySelector('#themeToggle').getAttribute('aria-label'),
-      stage: !!document.querySelector('.hv-stage'),
-      disc: !!document.querySelector('.hv-disc'),
-      rings: document.querySelectorAll('.hv-ring').length,
-      frames: document.querySelectorAll('.hv-frame').length,
       fixedHeader: getComputedStyle(document.querySelector('.topbar')).position === 'fixed',
-      dims: document.querySelectorAll('.hv-dim').length,
-      floats: !!document.querySelector('.hv-float'),
-      orbit: !!document.querySelector('.hv-orbit'),
-      decorationsSilent: !document.querySelector('.hv-stage').textContent.trim(),
-      feathers: document.querySelectorAll('.hv-feathers use').length,
-      arcade: !!document.querySelector('.hv-frame use[href="#hv-arcade"]'),
-      trailAccessible: getComputedStyle(document.querySelector('.hv-trail')).pointerEvents === 'none',
-      shards: document.querySelectorAll('.hv-shard').length,
-      trail: !!document.querySelector('.hv-trail'),
+      stage: getComputedStyle(document.querySelector('.xt-stage')).display !== 'none',
+      // 按 SVG 实际坐标测量斜线与字标的间距，覆盖桌面和超宽屏。
+      cutClear: (() => {
+        const axis = document.querySelector('.xt-axis .xt-blue');
+        const rect = document.querySelector('.hero__title-l1 .wordmark').getBoundingClientRect();
+        const map = axis.getScreenCTM();
+        const a = axis.getPointAtLength(0).matrixTransform(map);
+        const b = axis.getPointAtLength(axis.getTotalLength()).matrixTransform(map);
+        const atBottom = a.x + (b.x - a.x) * (rect.bottom - a.y) / (b.y - a.y);
+        return b.x < a.x && rect.width > 0 && atBottom > rect.right + 8;
+      })(),
+      subtitleWeight: getComputedStyle(document.querySelector('.hero__title-l2')).fontWeight,
+      glass: getComputedStyle(document.querySelector('.duo'), '::before').backgroundColor,
+      gold: getComputedStyle(document.querySelector('.xt-axis .xt-gold')).stroke,
+      blue: getComputedStyle(document.querySelector('.xt-axis .xt-blue')).stroke,
+      button: getComputedStyle(document.querySelector('.hero__actions .btn')).color,
+      marker: getComputedStyle(document.querySelector('.hero__actions .btn'), '::after').backgroundColor,
+      birds: document.querySelectorAll('.xt-flight use').length,
+      decorationsSilent: document.querySelector('.xt-stage').getAttribute('aria-hidden') === 'true'
+        && !document.querySelector('.xt-stage').textContent.trim(),
+      trailAccessible: getComputedStyle(document.querySelector('.xt-trail')).pointerEvents === 'none',
+      trail: !!document.querySelector('.xt-trail'),
       pressed: document.querySelector('#themeToggle').getAttribute('aria-pressed'),
       bg: getComputedStyle(document.body).backgroundColor
     })`);
-    await screenshot(sessionId, `${OUTDIR}/${name}--heaven.png`, false);
+    await screenshot(sessionId, `${OUTDIR}/${name}--extreme.png`, false);
 
     // 用真实画布上的像素验证笔画出现和消退，避免空画布也通过检查。
     result.ink = await evaluate(sessionId, `(async () => {
-      const c = document.querySelector('.hv-trail');
+      const c = document.querySelector('.xt-trail');
       const sample = document.createElement('canvas');
       sample.width = 220;
       sample.height = 60;
@@ -441,17 +464,21 @@ async function runPage(name, url, kind, opts) {
         ctx.drawImage(c, 85 * scale, 100 * scale, 220 * scale, 60 * scale, 0, 0, 220, 60);
         return ctx.getImageData(0, 0, 220, 60).data.some((v, i) => i % 4 === 3 && v > 0);
       };
-      for (const x of [100, 148, 201, 279]) {
-        window.dispatchEvent(new PointerEvent('pointermove', { clientX: x, clientY: 130, pointerType: 'mouse' }));
-      }
+      const move = x => window.dispatchEvent(new PointerEvent('pointermove', {
+        clientX: x, clientY: 130, pointerType: 'mouse'
+      }));
+      [100, 148, 201, 279].forEach(move);
+      const short = window.__EXTREME_ATMOSPHERE__.debug().birds;
+      move(345);
+      const long = window.__EXTREME_ATMOSPHERE__.debug().birds;
       await new Promise(requestAnimationFrame);
       const drawn = painted();
       await new Promise(resolve => setTimeout(resolve, 1310));
       await new Promise(requestAnimationFrame);
-      return { drawn, cleared: !painted() };
+      return { drawn, short, long, cleared: !painted() && !window.__EXTREME_ATMOSPHERE__.debug().running };
     })()`);
 
-    /* 再点一次：天境 → 白天（整组换回） */
+    /* 再点一次：极限 → 白天（整组换回） */
     await evaluate(sessionId, `document.querySelector('#pairToggle').click(); 1`);
     await sleep(1500);
     result.pairBack = await evaluate(sessionId, `({
@@ -590,8 +617,22 @@ async function testNavigate() {
   await evaluate(sessionId, 'history.back(); 1');
   await sleep(1200);
   const afterBack = await evaluate(sessionId, themeState);
+
+  // 旧链接在进入页面时迁移，角色、锚点和同一标签页的主题记忆都要保留。
+  const ready = new Promise(resolve => {
+    const timer = setTimeout(resolve, 5000);
+    on('Page.domContentEventFired', (_, sid) => {
+      if (sid === sessionId) { clearTimeout(timer); resolve(); }
+    });
+  });
+  await send('Page.navigate', { url: ROOT + '/character.html?id=pugua&theme=heaven#gallery' }, sessionId);
+  await ready;
+  const legacyLink = await evaluate(sessionId, `[
+    location.search + location.hash, document.body.dataset.theme,
+    sessionStorage.getItem('asu-archive-live'), !document.querySelector('.intro')
+  ]`);
   await send('Target.closeTarget', { targetId });
-  return { afterFirst, afterSecond, afterSwitch, afterBack };
+  return { afterFirst, afterSecond, afterSwitch, afterBack, legacyLink };
 }
 report.nav = await testNavigate();
 
@@ -603,7 +644,7 @@ expect('index.selectorVisible', idx.selectorVisible, true);
 expect('index.controlsClear', idx.controlsClear, true);
 expect('index.lightbox.titleColor', report.index.lightbox.titleColor, 'rgb(244, 246, 249)');
 expect('index.duoOpen.visible', report.index.duoOpen.visible, true);
-expect('heaven.fixedHeader', report.index.heaven.fixedHeader, true);
+expect('extreme.fixedHeader', report.index.extreme.fixedHeader, true);
 expect('index.rosterGone', idx.rosterGone, true);
 expect('index.heroIndexGone', idx.heroIndexGone, true);
 expect('index.detailClosed', idx.detailClosed, true);
@@ -659,20 +700,20 @@ expect('pairBack.theme（整组换回白天）', report.index.pairBack.theme, 'd
 
   /* 主题组 */
   /* 特效不串味：黑白日里这些层必须完全透明 */
-  const fxKeys = ['stars', 'trail', 'vign', 'stage', 'feathers', 'shard', 'hvTrail', 'flt'];
+  const fxKeys = ['stars', 'trail', 'vign', 'stage', 'xtTrail'];
   fxKeys.forEach((k) => {
     expect('day.fx.' + k + '（应为 0）', report.index.fxDay[k], '0');
     expect('night.fx.' + k + '（应为 0）', report.index.fxNight[k], '0');
   });
   expect('pairBtn.exists', report.index.pairBtn.exists, true);
-  expect('pairBtn.label', report.index.pairBtn.label, '切换到天境');
+  expect('pairBtn.label', report.index.pairBtn.label, '切换到极限');
   expect('pairBtn.pressed（默认关闭）', report.index.pairBtn.pressed, 'false');
   expect('pairBtn.oldButtonsGone', report.index.pairBtn.oldGone, true);
   expect('index.plusLayer', report.index.checks.plusLayer, true);
   expect('index.plusCells > 100', report.index.checks.plusCells > 100, true);
   /* ??? 之后：夜晚 → 星空 */
   expect('index.scifi.theme', report.index.scifi.theme, 'scifi');
-  expect('index.scifi.label', report.index.scifi.label, '切换到天境');
+  expect('index.scifi.label', report.index.scifi.label, '切换到极限');
   expect('index.scifi.pairOn', report.index.scifi.pairOn, true);
   expect('index.scifi.pressed', report.index.scifi.pairPressed, 'true');
   expect('index.scifi.stars', report.index.scifi.stars, true);
@@ -680,32 +721,35 @@ expect('pairBack.theme（整组换回白天）', report.index.pairBack.theme, 'd
   expect('index.scifi.trailCanvas', report.index.scifi.trailCanvas, true);
   expect('index.scifi.frame', report.index.scifi.frame, true);
   expect('index.scifi.bg（深空底）', report.index.scifi.bg, 'rgb(4, 7, 12)');
-  /* 主按钮在组内翻转：星空 → 天境 */
-  expect('heaven.theme', report.index.heaven.theme, 'heaven');
-  expect('heaven.label', report.index.heaven.label, '切换到星空');
-  expect('heaven.pressed', report.index.heaven.pressed, 'false');
-  expect('heaven.flock', report.index.heaven.feathers >= 3, true);
-  expect('heaven.arcade', report.index.heaven.arcade, true);
-  expect('heaven.trailAccessible', report.index.heaven.trailAccessible, true);
-  expect('heaven.ink.drawn', report.index.ink.drawn, true);
-  expect('heaven.ink.cleared', report.index.ink.cleared, true);
-  expect('heaven.shards >= 6', report.index.heaven.shards >= 6, true);
-  expect('heaven.trail（飞鸟轨迹层）', report.index.heaven.trail, true);
-  expect('heaven.stage（平面图层）', report.index.heaven.stage, true);
-  expect('heaven.disc（钴蓝圆盘）', report.index.heaven.disc, true);
-  expect('heaven.rings >= 3', report.index.heaven.rings >= 3, true);
-  expect('heaven.frames >= 2', report.index.heaven.frames >= 2, true);
-  expect('heaven.dims >= 2', report.index.heaven.dims >= 2, true);
-  expect('heaven.floats（浮动色标）', report.index.heaven.floats, true);
-  expect('heaven.decorationsSilent', report.index.heaven.decorationsSilent, true);
-  expect('heaven.orbit（光环）', report.index.heaven.orbit, true);
+  /* 主按钮在组内翻转：星空 → 极限 */
+  expect('extreme.theme', report.index.extreme.theme, 'extreme');
+  expect('extreme.label', report.index.extreme.label, '切换到星空');
+  expect('extreme.pressed', report.index.extreme.pressed, 'false');
+  expect('extreme.layout', report.index.extremeLayout, report.index.lightLayout);
+  expect('extreme.cutClear', report.index.extreme.cutClear, true);
+  expect('extreme.subtitleWeight', report.index.extreme.subtitleWeight, '500');
+  expect('extreme.glass', report.index.extreme.glass, 'rgba(255, 255, 255, 0.5)');
+  expect('extreme.gold', report.index.extreme.gold, 'rgb(189, 141, 48)');
+  expect('extreme.blue', report.index.extreme.blue, 'rgb(0, 47, 167)');
+  expect('extreme.button', report.index.extreme.button, 'rgb(196, 30, 22)');
+  expect('extreme.marker', report.index.extreme.marker, 'rgb(227, 43, 26)');
+  expect('extreme.birds', report.index.extreme.birds, 2);
+  expect('extreme.shortStroke', report.index.ink.short, 0);
+  expect('extreme.longStroke', report.index.ink.long, 1);
+  expect('extreme.trailAccessible', report.index.extreme.trailAccessible, true);
+  expect('extreme.ink.drawn', report.index.ink.drawn, true);
+  expect('extreme.ink.cleared', report.index.ink.cleared, true);
+  expect('extreme.trail（飞鸟轨迹层）', report.index.extreme.trail, true);
+  expect('extreme.stage（平面图层）', report.index.extreme.stage, true);
+  expect('extreme.decorationsSilent', report.index.extreme.decorationsSilent, true);
   /* 再点：整组换回白天 */
   expect('pairBack.label', report.index.pairBack.label, '切换到夜晚');
   expect('pairBack.pairOn', report.index.pairBack.pairOn, false);
 expect('nav.afterFirstClick', report.nav.afterFirst, 'index.html');
 expect('nav.afterSecondClick', report.nav.afterSecond, 'character.html?id=a-su');
-expect('nav.afterSwitch', report.nav.afterSwitch, ['pugua', 'heaven', 'true']);
+expect('nav.afterSwitch', report.nav.afterSwitch, ['pugua', 'extreme', 'true']);
 expect('nav.afterBack', report.nav.afterBack, ['a-su', 'scifi', 'true']);
+expect('nav.legacyLink', report.nav.legacyLink, ['?id=pugua&theme=extreme#gallery', 'extreme', 'extreme', true]);
 
 const asu = report['a-su'].checks;
 expect('a-su.items', asu.items, EXPECT.byId['a-su'].items);

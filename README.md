@@ -24,17 +24,17 @@
 
 | [01　阿苏 · A_SU](https://asu.pugua.net/character.html?id=a-su) | [02　蒲瓜 · PUGUA](https://asu.pugua.net/character.html?id=pugua) |
 | :--- | :--- |
-| [![天境主题下的阿苏](docs/preview/heaven.webp)](https://asu.pugua.net/character.html?id=a-su&theme=heaven) | [![星空主题下的蒲瓜](docs/preview/scifi.webp)](https://asu.pugua.net/character.html?id=pugua&theme=scifi) |
+| [![极限主题下的阿苏](docs/preview/extreme.webp)](https://asu.pugua.net/character.html?id=a-su&theme=extreme) | [![星空主题下的蒲瓜](docs/preview/scifi.webp)](https://asu.pugua.net/character.html?id=pugua&theme=scifi) |
 | 白发蓝瞳的白狼，缎带上系着铃铛。去看[三视图、表情和生贺](https://asu.pugua.net/character.html?id=a-su#gallery)。 | 蓝发绿瞳的仙狐，背着小挎包。去看[立绘、像素头像和分镜](https://asu.pugua.net/character.html?id=pugua#gallery)。 |
 
-点右上角的日月按钮切换明暗，点图层按钮切换主题组。网站会记住白天或夜晚的偏好。天境和星空会在当前标签页中保留，切换角色也不会退出。
+点右上角的日月按钮切换明暗，点图层按钮切换主题组。网站会记住白天或夜晚的偏好。极限和星空会在当前标签页中保留，切换角色也不会退出。
 
 - [白天](https://asu.pugua.net/?theme=day) / [夜晚](https://asu.pugua.net/?theme=night)　首页轮播切到单人立绘时，背景点阵会从 `ARCHIVE` 变成角色的名字。
-- [天境](https://asu.pugua.net/?theme=heaven) / [星空](https://asu.pugua.net/?theme=scifi)　在天境里划动鼠标，飞鸟会沿着蓝色细线起飞。切到星空，光点会连成星座。
+- [极限](https://asu.pugua.net/?theme=extreme) / [星空](https://asu.pugua.net/?theme=scifi)　切到「极限」，沿斜线展开角色卡，进档案时留意表盘上的红色游标。鼠标长划会带起一只折翼飞鸟。切到「星空」，光点会连成星座。
 
 ## 在本地打开
 
-[下载 ZIP](https://github.com/2428591372asu-cpu/asu-archive/archive/refs/heads/main.zip) 并解压，双击 [`index.html`](index.html) 就能浏览。站点用 HTML、CSS 和 JavaScript 编写，无需构建。
+[下载 ZIP](https://github.com/asuuuuuuuuu-gpu/asu-archive/archive/refs/heads/main.zip) 并解压，双击 [`index.html`](index.html) 就能浏览。站点用 HTML、CSS 和 JavaScript 编写，无需构建。
 
 编辑内容需要安装 **Node.js**。Windows 用户双击 [`edit.bat`](edit.bat) 即可扫描图集并打开编辑器。也可以在仓库根目录运行以下命令，再打开终端显示的编辑器地址。
 
@@ -87,7 +87,7 @@ node tools/verify.mjs http://127.0.0.1:8777 shots
 
 ## 署名与图像使用
 
-角色设定和插画由 [Asu](https://github.com/2428591372asu-cpu) 提供。图像按 **CC BY-NC-SA 4.0** 分享。转载或二次创作前，请阅读[完整的署名、使用与创作要求](https://asu.pugua.net/#about)。本站图像禁止用于 AI 训练。
+角色设定和插画由 [Asu](https://github.com/asuuuuuuuuu-gpu) 提供。图像按 **CC BY-NC-SA 4.0** 分享。转载或二次创作前，请阅读[完整的署名、使用与创作要求](https://asu.pugua.net/#about)。本站图像禁止用于 AI 训练。
 
 ## 特别鸣谢
 
