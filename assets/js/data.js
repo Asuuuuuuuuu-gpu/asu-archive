@@ -543,7 +543,7 @@ window.ARCHIVE = (function () {
         },
         {
           k: '特别鸣谢：',
-          v: 'DeepSeek Flash'
+          v: 'DeepSeek Flash · GPT6.3Astra'
         },
         {
           k: '最后修改：',

@@ -1,405 +1,209 @@
-/* 天境 AETHER · 暖白日晕、拱窗、棱镜与朱红色标记 */
-
-/* ---------------------------------------------------------------- 1. 变量 */
+/* 天境 · 拱廊下的水线，空中的轨道与鸟群 */
 body[data-theme="heaven"]{
-  --bg:#f3f5f7;
-  --bg-2:#ffffff;
-  --panel:#ffffff;
-  --panel-2:#f7f9fa;
-  --line:rgba(13,17,22,.28);
-  --line-2:rgba(13,17,22,.13);
-  --line-3:rgba(13,17,22,.055);
-  --ink:#0d1116;
-  --ink-2:#3f4a55;
-  --ink-3:#5c6978;
-  --ink-4:#687684;
-  --accent:#b8231f;
-  --accent-ink:#ffffff;
-  --accent-pale:#eceff2;
-  --accent-2:rgba(184,35,31,.12);
-  --red:#b8231f;
-  --blue:#3a5bc2;
-  --blue-deep:#13234a;
-  --blue-bright:#2a3fff;
-  --red-soft:rgba(184,35,31,.16);
-  --paper:#fbfcfd;
+  --bg:#f3f8fc;
+  --bg-2:#fff;
+  --panel:#fff;
+  --panel-2:#edf4fc;
+  --line:rgba(24,47,94,.36);
+  --line-2:rgba(34,70,142,.18);
+  --line-3:rgba(34,70,142,.09);
+  --ink:#101e36;
+  --ink-2:#304561;
+  --ink-3:#506386;
+  --ink-4:#627392;
+  --blue:#214dc6;
+  --vermilion:#f35f4b;
+  --accent:var(--blue);
+  --accent-ink:#fff;
+  --accent-2:rgba(43,92,214,.12);
+  --accent-pale:#dae9ff;
+  --serif:"Times New Roman","Songti SC","STZhongsong","Noto Serif CJK SC",SimSun,serif;
+  --index-glass:rgba(246,251,255,.57);
+  --image-glass:rgba(251,253,255,.65);
   color-scheme:light;
-  background:
-    radial-gradient(ellipse 78% 56% at 78% 0%, rgba(58,91,194,.16), transparent 64%),
-    radial-gradient(ellipse 62% 46% at 4% 6%, rgba(184,35,31,.1), transparent 60%),
-    linear-gradient(180deg,#fbfcfd 0%, var(--bg) 46%, #eef1f4 100%);
+  background:var(--bg);
   color:var(--ink);
 }
-
-/* 纸张网格 + 极细噪点，压在内容后面 */
-body[data-theme="heaven"]::before{
-  content:""; position:fixed; inset:0; z-index:0; pointer-events:none;
-  background-image:
-    linear-gradient(to right, rgba(13,17,22,.035) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(13,17,22,.035) 1px, transparent 1px);
-  background-size:56px 56px;
-  mask-image:radial-gradient(ellipse 80% 70% at 50% 40%, #000 30%, transparent 92%);
-  -webkit-mask-image:radial-gradient(ellipse 80% 70% at 50% 40%, #000 30%, transparent 92%);
+body[data-theme="heaven"] .plus-field{ opacity:.07; }
+body[data-theme="heaven"] .topbar{
+  background:rgba(250,253,255,.82); border-color:var(--line-2);
 }
-body[data-theme="heaven"]::after{
-  content:""; position:fixed; inset:0; z-index:0; pointer-events:none;
-  background-image:radial-gradient(rgba(13,17,22,.16) .55px, transparent .7px);
-  background-size:4px 4px;
-  opacity:.2; mix-blend-mode:multiply;
+body[data-theme="heaven"] .pair-toggle.is-on{
+  color:var(--blue); border-color:var(--blue); background:var(--accent-2);
 }
 
-/* ------------------------------------------------ 2. 主视觉的平面图层 */
+/* 同一视觉用于首页和角色档案，全部装饰位于内容层下。 */
+.hv-stage,.hv-trail,.hv-feathers,.hv-shard,.hv-float{ opacity:0; pointer-events:none; }
 .hv-stage{
-  position:absolute; inset:0; z-index:1;
-  pointer-events:none; overflow:hidden;
-  opacity:0; transition:opacity .9s var(--ease);
+  position:absolute; inset:0; z-index:0; overflow:hidden; visibility:hidden;
+  --dia:min(61vw,105svh); --axis:72%; --altitude:49%;
+  color:#2555b7;
 }
-body[data-theme="heaven"] .hv-stage{ opacity:1; }
-
-/* 以同一圆心绘制淡金日晕、靛蓝弧线和象牙色刻度。 */
-.hv-stage{
-  --halo:min(70vw,107svh);
-  --axis:66%;
-  --altitude:40%;
+body[data-theme="heaven"] :is(.hv-stage,.hv-feathers,.hv-shard,.hv-float,.hv-trail){ opacity:1; }
+body[data-theme="heaven"] .hv-stage{ visibility:visible; }
+body[data-theme="heaven"] .hv-float{ opacity:.92; }
+.hv-trail{
+  position:fixed; inset:0; width:100%; height:100%; z-index:105;
 }
-.dh .hv-stage{ --axis:74%; --altitude:49%; --halo:min(56vw,88svh); }
-.hv-disc,.hv-orbit,.hv-ring{
-  position:absolute; left:var(--axis); top:var(--altitude);
-  translate:-50% -50%; aspect-ratio:1; border-radius:50%;
+body.is-locked .hv-trail{ visibility:hidden; }
+.hv-dial{
+  position:absolute; width:var(--dia); aspect-ratio:1;
+  left:var(--axis); top:var(--altitude); translate:-50% -50%;
 }
 .hv-disc{
-  width:var(--halo);
-  background:radial-gradient(closest-side,transparent 51%,rgba(255,251,227,.06) 75%,rgba(255,243,199,.42) 92%,transparent);
-  mix-blend-mode:screen;
+  position:absolute; inset:13.9%; border-radius:50%;
+  background:
+    radial-gradient(#fff7 .65px,transparent .95px) 0 0 / 4px 4px,
+    linear-gradient(155deg,#4979df 1%,#85c0f1 40%,#e2f4ff 77%,#fff 90%);
+  border:1px solid #fff;
 }
-.hv-ring--a{
-  width:calc(var(--halo) * .865); border:1px solid rgba(255,249,223,.92);
-  box-shadow:0 0 18px rgba(255,251,207,.55),inset 0 0 14px rgba(255,241,210,.24);
+.hv-orbit,.hv-panorama{ position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
+.hv-architecture{ color:#4b86ca; }
+.dh .hv-architecture{ mask-image:linear-gradient(105deg,#0005 24%,#000 43%); }
+.hv-guides{ opacity:.61; }
+.hv-feathers{ color:#214a99; }
+.hv-feathers use{ transform-origin:center; transform-box:fill-box; }
+.hv-stage::after{
+  content:""; position:absolute; inset:0;
+  background:radial-gradient(currentColor .68px,transparent 1px) 0 0 / 5px 5px;
+  mask-image:linear-gradient(155deg,#000,transparent 22%, transparent 75%,#000);
+  opacity:.4;
 }
-.hv-ring--b{
-  width:calc(var(--halo) * .88); border:1px solid rgba(84,86,145,.32);
-  clip-path:polygon(0 0,100% 0,100% 28%,0 92%);
+@media (prefers-reduced-motion:no-preference){
+  body[data-theme="heaven"] .hv-ticks{ animation:hv-turn 170s linear infinite; }
+  body[data-theme="heaven"] .hv-feathers use{ animation:hv-soar 10s ease-in-out var(--delay) infinite alternate; }
+  body[data-theme="heaven"] .hv-float{ animation:hv-drift 9s ease-in-out infinite alternate; }
+  body[data-theme="heaven"].is-entering .hv-stage{ animation:hv-dawn .8s var(--layout-ease) .75s backwards; }
+  body[data-theme="heaven"].is-entering :is(.hero__title-l1,.dh__latin){
+    animation:unfold .4s var(--layout-ease) calc(var(--layout-at) + 45ms) backwards;
+  }
+  @keyframes hv-turn{ to{ transform:rotate(360deg); } }
+  @keyframes hv-soar{ from{ transform:translate(-15px,8px) rotate(4deg); } to{ transform:translate(18px,-10px) rotate(-4deg); } }
+  @keyframes hv-drift{ to{ transform:translate(5px,-11px); } }
+  @keyframes hv-dawn{ from{ opacity:0; } }
 }
-.hv-ring--c{
-  width:calc(var(--halo) * .955); border:1px solid rgba(255,255,255,.52);
-  clip-path:polygon(0 0,100% 40%,100% 100%,0 100%);
-}
-.hv-orbit{ width:var(--halo); color:#fffbe9; opacity:.78; animation:hvOrbit 200s linear infinite; }
-@keyframes hvOrbit{ to{ transform:rotate(360deg); } }
+@media (prefers-reduced-motion:reduce){ .hv-trail{ display:none; } }
 
-/* 右侧拱窗与两条细轴线 */
-.hv-frame{
-  position:absolute; width:22%; aspect-ratio:1/3; top:5%; right:-12%;
-  border:1px solid rgba(255,255,255,.78); border-radius:50% 50% 0 0 / 17% 17% 0 0;
-  background:linear-gradient(to right,rgba(255,250,228,.22),transparent 36%);
-}
-.hv-frame--b{ top:8%; right:-13%; background:none; }
-.hv-dim{ position:absolute; background:rgba(255,251,227,.76); }
-.hv-dim--h{ width:19%; height:1px; right:0; top:var(--altitude); }
-.hv-dim--v{ width:1px; height:26%; right:6%; top:calc(var(--altitude) - 13%); }
-.hv-dim--v::after{
-  content:""; position:absolute; width:28px; height:64px; translate:-50% -50%; top:50%;
-  background:#fffbe7; clip-path:polygon(50% 0,56% 45%,100% 50%,56% 55%,50% 100%,44% 55%,0 50%,44% 45%);
-}
-
-/* ---- 碎玻璃：六块 ---- */
-.hv-shard{
-  position:absolute; pointer-events:none; opacity:0;
-  background:linear-gradient(148deg,rgba(255,255,255,.88),rgba(254,249,236,.12) 55%,rgba(159,181,230,.42));
-  border:1px solid rgba(255,255,255,.85);
-  -webkit-backdrop-filter:blur(2px) saturate(.8);
-  backdrop-filter:blur(2px) saturate(.8);
-  transition:opacity .8s var(--ease),transform 1.4s var(--ease);
-}
-body[data-theme="heaven"] .hv-shard{ opacity:.73; }
-.hv-shard--a{ width:17%; height:42%; top:-12%; right:-2%; clip-path:polygon(65% 0,100% 0,0 100%,27% 48%); }
-.hv-shard--b{ width:14%; height:37%; top:46%; right:-3%; clip-path:polygon(100% 0,98% 67%,0 100%); }
-.hv-shard--c{ width:14%; height:21%; top:-5%; left:36%; clip-path:polygon(0 0,78% 0,100% 100%); }
-.hv-shard--d{ width:11%; height:24%; top:72%; left:30%; clip-path:polygon(0 100%,100% 0,78% 72%); }
-.hv-shard--e{ width:10%; height:26%; top:76%; right:19%; clip-path:polygon(0 40%,100% 0,36% 100%); }
-.hv-shard--f{ width:7%; height:30%; top:-4%; right:10%; clip-path:polygon(100% 0,53% 56%,0 100%,52% 0); }
-
-/* ---- 羽毛与轨迹两画布 ---- */
-.hv-feathers,
-.hv-trail{
-  position:fixed; inset:0; width:100%; height:100%;
-  pointer-events:none; opacity:0;
-  transition:opacity 1s var(--ease);
-}
-.hv-feathers{ z-index:1; }
-.hv-trail{ z-index:6; }
-body[data-theme="heaven"] .hv-feathers,
-body[data-theme="heaven"] .hv-trail{ opacity:1; }
-
-/* 内容压在平面图层之上 */
-body[data-theme="heaven"] .wrap,
-body[data-theme="heaven"] .foot{ position:relative; z-index:2; }
-
-/* --------------------------------------------------------- 3. 顶栏/按钮 */
-body[data-theme="heaven"] .topbar{
-  background:rgba(251,252,253,.9);
-  border-bottom:1px solid rgba(13,17,22,.16);
-  -webkit-backdrop-filter:blur(12px) saturate(1.05);
-  backdrop-filter:blur(12px) saturate(1.05);
-}
-body[data-theme="heaven"] .theme-tools button:hover{ border-color:var(--red); color:var(--red); }
-body[data-theme="heaven"] .pair-toggle.is-on{
-  color:var(--red); border-color:var(--red); background:rgba(184,35,31,.06);
-}
-
-/* ------------------------------------------------------------- 4. 版式 */
-body[data-theme="heaven"] .section{ position:relative; }
-body[data-theme="heaven"] .section-head{
-  border-top:1px solid var(--ink);
-  border-bottom:1px solid var(--line-2);
-  padding-bottom:12px;
-}
-body[data-theme="heaven"] .section-head__idx{
-  color:var(--red); border:1px solid rgba(58,91,194,.55);
-  border-left:3px solid var(--blue);
-  padding:2px 7px; background:rgba(58,91,194,.06);
-}
-body[data-theme="heaven"] .section-head__idx i{ background:var(--red); }
-body[data-theme="heaven"] .section-head__t span{ color:var(--ink-3); letter-spacing:.32em; }
-body[data-theme="heaven"] .section-head__meta{ color:var(--ink-3); }
-body[data-theme="heaven"] .section-head__t h2{ letter-spacing:.02em; }
-
-body[data-theme="heaven"] .btn{
-  border-color:rgba(13,17,22,.34);
-}
-body[data-theme="heaven"] .btn:hover{
-  border-color:var(--accent);
-}
-body[data-theme="heaven"] .btn--ghost:hover{
-  background:rgba(58,91,194,.12); border-color:var(--blue);
-}
-body[data-theme="heaven"] .tag{
-  background:#fff; color:var(--ink-2); border-color:var(--line-2);
-}
-
-/* 卡片：白纸 + 四角裁切记号 + 套印偏移的钴蓝边 */
-body[data-theme="heaven"] .gitem,
-body[data-theme="heaven"] .shot,
-body[data-theme="heaven"] .plate{
-  background:#fff;
-  border:1px solid rgba(13,17,22,.16);
-  position:relative;
-}
-body[data-theme="heaven"] .gitem::after,
-body[data-theme="heaven"] .shot::after{
-  content:""; position:absolute; inset:0; pointer-events:none;
-  background-image:
-    linear-gradient(var(--ink) 0 0), linear-gradient(var(--ink) 0 0),
-    linear-gradient(var(--ink) 0 0), linear-gradient(var(--ink) 0 0),
-    linear-gradient(var(--ink) 0 0), linear-gradient(var(--ink) 0 0),
-    linear-gradient(var(--ink) 0 0), linear-gradient(var(--ink) 0 0);
-  background-repeat:no-repeat;
-  background-size:
-    9px 1px, 1px 9px, 9px 1px, 1px 9px,
-    9px 1px, 1px 9px, 9px 1px, 1px 9px;
-  background-position:
-    6px 6px, 6px 6px, calc(100% - 6px) 6px, calc(100% - 6px) 6px,
-    6px calc(100% - 6px), 6px calc(100% - 6px),
-    calc(100% - 6px) calc(100% - 6px), calc(100% - 6px) calc(100% - 6px);
-  opacity:.5;
-}
-body[data-theme="heaven"] .gitem:hover,
-body[data-theme="heaven"] .shot:hover{
-  border-color:var(--blue);
-}
-body[data-theme="heaven"] .gitem__tag{
-  background:var(--paper); border-color:var(--line); color:var(--red);
-}
-body[data-theme="heaven"] .plate--head{
-  border-color:var(--line) !important; background:none !important;
-  box-shadow:none !important;
-}
-
-/* ------------------------------------------------------------- 5. 主视觉 */
-body[data-theme="heaven"] .hero{ background:transparent; }
-body[data-theme="heaven"] .hero__bg img{ filter:saturate(.77) brightness(1.05) contrast(.98); }
-body[data-theme="heaven"] .hero__slide[data-kind="art"]{
-  filter:saturate(.78) brightness(1.03) contrast(.97);
-}
+/* 实景保留给首页轮播，天际线只落在留白和画面边缘。 */
+body[data-theme="heaven"] :is(.hero__monogram,.hero__grid,.dh__glow),
+body[data-theme="heaven"] :is(.hero__inner,.dh__inner)::after,
+body[data-theme="heaven"] .dh__inner::before{ display:none; }
+body[data-theme="heaven"] .hero__bg img{ filter:saturate(.84) brightness(1.04); }
 body[data-theme="heaven"] .hero__scrim::before{ opacity:0; }
 body[data-theme="heaven"] .hero__scrim::after{
   opacity:1;
   background:
-    linear-gradient(97deg, rgba(254,252,248,.99) 0%, rgba(251,250,247,.94) 26%,
-      rgba(243,245,247,.1) 55%, transparent 100%),
-    linear-gradient(180deg, rgba(251,252,253,.5) 0%, rgba(251,252,253,0) 22%,
-      rgba(243,245,247,.22) 82%, rgba(243,245,247,.7) 100%);
+    linear-gradient(95deg,#f9fcff 1%,#f6fbfff0 24%,#e8f5ff57 44%,transparent 61%),
+    linear-gradient(0deg,#edf8ffdd,transparent 29%);
 }
-body[data-theme="heaven"] .hero__grid{
-  opacity:.5;
-  background-image:
-    linear-gradient(to right, rgba(184,35,31,.1) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(184,35,31,.1) 1px, transparent 1px);
-  background-size:72px 72px;
+.hero__stage .hv-stage{ --axis:74%; --altitude:42%; --dia:min(75vw,125svh); }
+.hero__stage .hv-disc{ display:none; }
+.hero__stage .hv-orbit{
+  color:white; opacity:.88;
+  mask-image:radial-gradient(closest-side,transparent 48%,#000 73%);
 }
+.hero__stage .hv-architecture{
+  opacity:.59; mask-image:linear-gradient(90deg,#000 18%,transparent 57%);
+}
+.hero__stage .hv-guides{ opacity:.44; }
+.hero__stage .hv-guides :not(.hv-dim){ display:none; }
+.hero__stage .hv-feathers{
+  color:#2453ac; transform:translate(89px,-44px) scale(.75);
+}
+.hero__stage .hv-feathers > g:nth-child(n+6){ display:none; }
+body[data-theme="heaven"][data-char] .hero__stage .hv-feathers{
+  transform:translate(294px,-30px) scale(.68);
+}
+@media (prefers-reduced-motion:no-preference){
+  .hero__stage .hv-feathers{ transition:transform .48s var(--ease); }
+}
+body[data-theme="heaven"] .duo__detail{ background:var(--bg-2); }
 body[data-theme="heaven"] .hero__title-l2{
-  font:400 clamp(34px,min(4.15vw,7.4svh),68px)/1.1 Georgia,"Times New Roman",serif;
-  letter-spacing:.135em;
+  font:400 clamp(32px,min(3.4vw,6.2svh),65px)/1 var(--serif);
+  letter-spacing:.24em; gap:.45em;
 }
-body[data-theme="heaven"] .hero__cn{ color:var(--red); }
+body[data-theme="heaven"] .hero__title-l2::after{
+  mask-image:none; height:7px; opacity:.87;
+  background:linear-gradient(currentColor 0 0) left 50%/100% 1px no-repeat,
+    linear-gradient(currentColor 0 0) right center/7px 7px no-repeat;
+}
+body[data-theme="heaven"] :is(.hero__cn,.dh__cn,.section-head__t h2){
+  font-family:var(--serif); font-weight:700;
+}
+body[data-theme="heaven"] .hero__cn{ color:var(--blue); }
 body[data-theme="heaven"] .hero__cn::before,
 body[data-theme="heaven"] .dh__rule{
-  transform:none; width:48px; height:20px; margin-left:0;
-  background:currentColor; color:var(--red);
-  clip-path:polygon(0 47%,39% 43%,50% 0,61% 43%,100% 47%,100% 53%,61% 57%,50% 100%,39% 57%,0 53%);
-}
-
-/* 双人索引条 */
-body[data-theme="heaven"] .duo__detail{
-  background:#fff;
-}
-
-/* ------------------------------------------------------- 6. 角色详情页 */
-body[data-theme="heaven"] .dh__latin{
-  color:var(--ink);
-  text-shadow:2px 2px 0 rgba(184,35,31,.1);
-}
-body[data-theme="heaven"] .dh__cn{ color:var(--ink-2); }
-body[data-theme="heaven"] .dh__crumb{ color:var(--ink-3); }
-body[data-theme="heaven"] .dh__crumb a{ color:var(--ink-2); }
-body[data-theme="heaven"] .dh__crumb a:hover{ color:var(--red); }
-body[data-theme="heaven"] .dh__lead{ border-left:2px solid var(--red); color:var(--ink-2); }
-body[data-theme="heaven"] .dh__glow{
-  background:radial-gradient(ellipse at 66% 34%, rgba(184,35,31,.12), transparent 62%);
-}
-body[data-theme="heaven"] .spec__row{ border-bottom-color:var(--line-3); }
-body[data-theme="heaven"] .spec__k{ color:var(--ink-3); }
-body[data-theme="heaven"] .spec__v{ color:var(--ink); }
-body[data-theme="heaven"] .plate__tag{
-  color:var(--ink-2); border-color:var(--line-2); background:rgba(255,255,255,.92);
-}
-body[data-theme="heaven"] .plate__foot{ color:var(--ink-3); }
-body[data-theme="heaven"] .plate--head .plate__foot,
-body[data-theme="heaven"] .plate--head .plate__tag{
-  text-shadow:0 1px 3px rgba(255,255,255,.95), 0 0 10px rgba(255,255,255,.9);
-}
-
-/* ------------------------------------------------------------- 7. 页脚 */
-body[data-theme="heaven"] .foot{
-  overflow:clip;
-  border-top:1px solid var(--line-2);
+  transform:none; width:77px; height:24px; margin-left:0;
   background:
-    radial-gradient(circle at 88% 120%, rgba(58,91,194,.14), transparent 58%),
-    linear-gradient(180deg, transparent, rgba(238,241,244,.92));
-  position:relative;
+    radial-gradient(circle 3px at 14px 50%,var(--vermilion) 98%,transparent),
+    radial-gradient(circle 11px at 14px 50%,transparent 86%,var(--blue) 90% 96%,transparent),
+    linear-gradient(var(--blue) 0 0) 14px 50%/1px 100%,
+    linear-gradient(var(--blue) 0 0) 0 50%/100% 1px,
+    linear-gradient(var(--blue) 0 0) 100% 50%/6px 6px;
+  background-repeat:no-repeat;
 }
-body[data-theme="heaven"] .foot::before{
-  content:""; position:absolute; right:2%; bottom:0;
-  width:min(38vw,420px); height:150px;
-  background-image:radial-gradient(rgba(58,91,194,.55) 1.1px, transparent 1.4px);
-  background-size:8px 8px;
-  -webkit-mask-image:linear-gradient(180deg, transparent, #000);
-  mask-image:linear-gradient(180deg, transparent, #000);
-  opacity:.5; pointer-events:none;
+body[data-theme="heaven"] .dh{
+  background:radial-gradient(ellipse 60% 97% at 76% 45%,#b8d8ff 0%,#e6f3ff 54%,transparent 89%),
+    linear-gradient(127deg,#f6fbff 2%,#fff 37%,#d8edff 82%);
 }
-body[data-theme="heaven"] .foot__credit{ color:var(--red); }
-
-/* --------------------------------------------------- 8. 减少动效 / 手机 */
-@media (prefers-reduced-motion:reduce){
-  body[data-theme="heaven"] .hv-ring{ animation:none !important; }
-  .hv-shard{ transition:none; }
+body[data-theme="heaven"] .dh__cn{ color:var(--blue); }
+body[data-theme="heaven"] .dh__lead{ border-left:2px solid var(--blue); color:var(--ink-2); }
+body[data-theme="heaven"] .plate--head{ border:none !important; }
+body[data-theme="heaven"] .portrait__ghost{ opacity:.13; mix-blend-mode:multiply; }
+body[data-theme="heaven"] .btn{ border-color:#194ba57a; color:#132d60; }
+body[data-theme="heaven"] .btn::before{ bottom:1px; }
+body[data-theme="heaven"] .btn::after{ background:var(--blue); }
+body[data-theme="heaven"] .btn--ghost{ background:#ffffff45; }
+body[data-theme="heaven"] .btn:is(:hover,:focus-visible){
+  color:var(--blue); background:#fff9; border-color:currentColor;
 }
-
-@media (max-width:820px){
-  .hv-stage{ --halo:112vw; --axis:54%; --altitude:26%; }
-  .hv-shard--a,.hv-shard--d,.hv-shard--f,.hv-frame,.hv-dim{ display:none; }
-  body[data-theme="heaven"] .hero__title-l2{ font-size:clamp(24px,7vw,34px); }
+body[data-theme="heaven"] .tag{ background:#ffffff8c; color:var(--ink-2); border-color:var(--line-2); }
+body[data-theme="heaven"] .section-head{
+  position:relative; border-top:1px solid var(--blue); padding-top:17px;
 }
-
-/* ==========================================================================
-   红色版补充：对位十字、半调色带、弧线收笔
-   ========================================================================== */
-
-/* ---- 印厂对位标记：细圆 + 十字，四角各一枚 ---- */
-.hv-reg{
-  position:absolute; width:22px; height:22px; pointer-events:none;
-  border:1px solid rgba(184,35,31,.55); border-radius:50%;
-  opacity:.9;
-}
-.hv-reg::before,
-.hv-reg::after{
-  content:""; position:absolute; background:rgba(184,35,31,.75);
-}
-.hv-reg::before{ left:50%; top:-5px; bottom:-5px; width:1px; margin-left:-.5px; }
-.hv-reg::after{ top:50%; left:-5px; right:-5px; height:1px; margin-top:-.5px; }
-.hv-reg--tl{ left:22px; top:22px; }
-.hv-reg--tr{ right:22px; top:22px; }
-.hv-reg--bl{ left:22px; bottom:22px; }
-.hv-reg--br{ right:22px; bottom:22px; }
-
-/* ---- 半调色带：主视觉底部一条逐渐显影的网点 ---- */
-.hv-strip{
-  position:absolute; left:0; right:0; bottom:0; height:132px;
-  background-image:radial-gradient(rgba(58,91,194,.7) 1.1px, transparent 1.5px);
-  background-size:7px 7px;
-  -webkit-mask-image:linear-gradient(180deg, transparent, #000 62%, #000);
-  mask-image:linear-gradient(180deg, transparent, #000 62%, #000);
-  opacity:.42; pointer-events:none;
-}
-
-
-/* ---- 红色的高光态：链接、按钮、卡片 ---- */
-body[data-theme="heaven"] .nav a:hover{ color:var(--accent); }
-body[data-theme="heaven"] .gitem:hover,
-body[data-theme="heaven"] .shot:hover{
-  border-color:var(--blue);
-}
-
-@media (max-width:1180px){
-  .hv-reg{ width:16px; height:16px; }
-  .hv-reg--tl, .hv-reg--tr{ top:14px; }
-  .hv-reg--tl, .hv-reg--bl{ left:14px; }
-  .hv-reg--tr, .hv-reg--br{ right:14px; }
-}
-@media (max-width:820px){
-  .hv-reg{ display:none; }
-  .hv-strip{ height:90px; opacity:.3; }
-}
-
-/* ---- 章节头的短横线：右端一小截蓝 ---- */
 body[data-theme="heaven"] .section-head::before{
-  content:""; position:absolute; right:0; top:0; width:64px; height:1px;
-  background:var(--blue);
+  content:""; position:absolute; width:7px; height:7px; right:0; top:-4px; background:var(--blue);
 }
-body[data-theme="heaven"] .section-head::after{
-  content:""; position:absolute; right:0; top:0; width:1px; height:12px;
-  background:var(--blue);
+body[data-theme="heaven"] .section-head__idx{ font-family:var(--serif); color:var(--blue); }
+body[data-theme="heaven"] .section-head__idx i{
+  width:12px; height:12px; border-radius:50%; background:var(--vermilion); transform:none;
 }
+body[data-theme="heaven"] :is(.gitem,.shot){ background:#fff; border:1px solid var(--line-2); }
+body[data-theme="heaven"] :is(.gitem,.shot):hover{ border-color:var(--blue); }
+body[data-theme="heaven"] .gitem__tag{ color:var(--blue); background:#fffe; border-color:var(--line-2); }
+body[data-theme="heaven"] .foot{ background:linear-gradient(180deg,#fff,#e4f1fd); border-color:var(--line-2); }
 
-@media (max-width:820px){
+/* 天境使用字标原有的文字节点。其余主题保持 SVG 字形。 */
+body[data-theme="heaven"] :is(.hero__title-l1,.dh__latin) .wordmark{
+  width:auto; height:auto; overflow:visible; text-indent:0;
+  font:normal 1em/.97 var(--serif); letter-spacing:-.048em;
 }
-
-/* ==========================================================================
-   活的装饰：浮动小几何、环形铭文、扫描故障条、点击留痕
-   ========================================================================== */
-
-/* ---- 浮动闪烁层：压在最上面，但只做点缀 ---- */
-.hv-float{
-  position:fixed; inset:0; width:100%; height:100%;
-  z-index:5; pointer-events:none; opacity:0;
-  transition:opacity 1.2s var(--ease);
+body[data-theme="heaven"] :is(.hero__title-l1,.dh__latin) .wordmark svg{ display:none; }
+@media (min-width:981px){
+  body[data-theme="heaven"] .dh__latin{ font-size:clamp(84px,min(9.7vw,17svh),188px); }
+  body[data-theme="heaven"] .hero__title-l1{ font-size:clamp(51px,min(5.8vw,11svh),116px); }
+  body[data-theme="heaven"][data-char] .hero__title-l1{ font-size:clamp(45px,min(5.55vw,8.5svh),104px); }
 }
-body[data-theme="heaven"] .hv-float{ opacity:1; }
-
-/* ---- 章节之间加一条网点分隔，让页面“有装饰” ---- */
-body[data-theme="heaven"] .section::before{
-  content:""; position:absolute; left:0; right:0; top:-26px; height:9px;
-  background-image:radial-gradient(rgba(58,91,194,.5) 1px, transparent 1.2px);
-  background-size:10px 9px;
-  -webkit-mask-image:linear-gradient(90deg, #000, transparent 46%);
-  mask-image:linear-gradient(90deg, #000, transparent 46%);
-  opacity:.55; pointer-events:none;
+@media (max-width:1190px){
+  .hv-guides :not(.hv-dim){ display:none; }
 }
-
-@media (prefers-reduced-motion:reduce){
-  .hv-orbit{ animation:none; }
+@media (min-width:821px) and (max-width:980px){
+  body[data-theme="heaven"] .hero__title-l1{ font-size:6vw; }
+}
+@media (max-width:980px){
+  .dh .hv-stage{ --dia:min(640px,114vw); --axis:50%; --altitude:25%; }
+  .dh .hv-feathers{ display:none; }
+  .hv-guides,.hv-float{ display:none; }
+  .hv-architecture{ opacity:.62; }
 }
 @media (max-width:820px){
-  .hv-orbit{ opacity:.54; }
-  body[data-theme="heaven"] .foot::after{ display:none; }
+  .hero__stage .hv-stage{ --axis:64%; --altitude:21%; --dia:114vw; }
+  .dh .hv-stage{ --altitude:min(54vw,265px); }
+  .hero__stage :is(.hv-architecture,.hv-feathers){ display:none; }
+  .dh .hv-architecture{ mask-image:linear-gradient(transparent 49%,#0009 85%); }
+  .hv-panorama{ height:64vw; top:auto; bottom:0; }
+  body[data-theme="heaven"] .hero__title-l2{ font-size:clamp(23px,6.8vw,34px); }
+  body[data-theme="heaven"] .hero__title-l1{ font-size:clamp(32px,12.4vw,67px); }
+  body[data-theme="heaven"] .dh__latin{ font-size:clamp(58px,14vw,86px); }
+  body[data-theme="heaven"] .hero__cn::before{ width:54px; }
 }

@@ -30,7 +30,7 @@
 点右上角的日月按钮切换明暗，点图层按钮切换主题组。网站会记住白天或夜晚的偏好。天境和星空会在当前标签页中保留，切换角色也不会退出。
 
 - [白天](https://asu.pugua.net/?theme=day) / [夜晚](https://asu.pugua.net/?theme=night)　首页轮播切到单人立绘时，背景点阵会从 `ARCHIVE` 变成角色的名字。
-- [天境](https://asu.pugua.net/?theme=heaven) / [星空](https://asu.pugua.net/?theme=scifi)　试着移动鼠标。天境的钴蓝圆盘旁会长出红色枝杈，星空里的光点则会连成星座。
+- [天境](https://asu.pugua.net/?theme=heaven) / [星空](https://asu.pugua.net/?theme=scifi)　在天境里划动鼠标，飞鸟会沿着蓝色细线起飞。切到星空，光点会连成星座。
 
 ## 在本地打开
 
@@ -88,5 +88,9 @@ node tools/verify.mjs http://127.0.0.1:8777 shots
 ## 署名与图像使用
 
 角色设定和插画由 [Asu](https://github.com/2428591372asu-cpu) 提供。图像按 **CC BY-NC-SA 4.0** 分享。转载或二次创作前，请阅读[完整的署名、使用与创作要求](https://asu.pugua.net/#about)。本站图像禁止用于 AI 训练。
+
+## 特别鸣谢
+
+感谢 **DeepSeek Flash** 和 **GPT6.3Astra** 协助搭建档案站、打磨交互和排查显示问题。
 
 [项目贡献者](CONTRIBUTORS.md) · [asu.pugua.net](https://asu.pugua.net/)

@@ -364,7 +364,7 @@ async function runPage(name, url, kind, opts) {
         stage: g('.hv-stage'), feathers: g('.hv-feathers'), shard: g('.hv-shard'), hvTrail: g('.hv-trail'), flt: g('.hv-float')
       };
     })()`;
-    /* ---- 主题组：白天/夜晚  ⇄  天域/星空 ---- */
+    /* ---- 主题组：白天/夜晚  ⇄  天境/星空 ---- */
     result.pairBtn = await evaluate(sessionId, `({
       exists: !!document.querySelector('#pairToggle'),
       label: document.querySelector('#pairToggle').getAttribute('aria-label'),
@@ -403,7 +403,7 @@ async function runPage(name, url, kind, opts) {
     })`);
     await screenshot(sessionId, `${OUTDIR}/${name}--scifi.png`, false);
 
-    /* 组内翻转：星空 → 天域 */
+    /* 组内翻转：星空 → 天境 */
     await evaluate(sessionId, `document.querySelector('#themeToggle').click(); 1`);
     await sleep(1600);
     result.heaven = await evaluate(sessionId, `({
@@ -418,7 +418,9 @@ async function runPage(name, url, kind, opts) {
       floats: !!document.querySelector('.hv-float'),
       orbit: !!document.querySelector('.hv-orbit'),
       decorationsSilent: !document.querySelector('.hv-stage').textContent.trim(),
-      feathers: !!document.querySelector('.hv-feathers'),
+      feathers: document.querySelectorAll('.hv-feathers use').length,
+      arcade: !!document.querySelector('.hv-frame use[href="#hv-arcade"]'),
+      trailAccessible: getComputedStyle(document.querySelector('.hv-trail')).pointerEvents === 'none',
       shards: document.querySelectorAll('.hv-shard').length,
       trail: !!document.querySelector('.hv-trail'),
       pressed: document.querySelector('#themeToggle').getAttribute('aria-pressed'),
@@ -426,7 +428,30 @@ async function runPage(name, url, kind, opts) {
     })`);
     await screenshot(sessionId, `${OUTDIR}/${name}--heaven.png`, false);
 
-    /* ??? 再点一次：天域 → 白天（整组换回） */
+    // 用真实画布上的像素验证笔画出现和消退，避免空画布也通过检查。
+    result.ink = await evaluate(sessionId, `(async () => {
+      const c = document.querySelector('.hv-trail');
+      const sample = document.createElement('canvas');
+      sample.width = 220;
+      sample.height = 60;
+      const ctx = sample.getContext('2d', { willReadFrequently: true });
+      const scale = c.width / innerWidth;
+      const painted = () => {
+        ctx.clearRect(0, 0, sample.width, sample.height);
+        ctx.drawImage(c, 85 * scale, 100 * scale, 220 * scale, 60 * scale, 0, 0, 220, 60);
+        return ctx.getImageData(0, 0, 220, 60).data.some((v, i) => i % 4 === 3 && v > 0);
+      };
+      for (const x of [100, 148, 201, 279]) {
+        window.dispatchEvent(new PointerEvent('pointermove', { clientX: x, clientY: 130, pointerType: 'mouse' }));
+      }
+      await new Promise(requestAnimationFrame);
+      const drawn = painted();
+      await new Promise(resolve => setTimeout(resolve, 1310));
+      await new Promise(requestAnimationFrame);
+      return { drawn, cleared: !painted() };
+    })()`);
+
+    /* 再点一次：天境 → 白天（整组换回） */
     await evaluate(sessionId, `document.querySelector('#pairToggle').click(); 1`);
     await sleep(1500);
     result.pairBack = await evaluate(sessionId, `({
@@ -655,22 +680,26 @@ expect('pairBack.theme（整组换回白天）', report.index.pairBack.theme, 'd
   expect('index.scifi.trailCanvas', report.index.scifi.trailCanvas, true);
   expect('index.scifi.frame', report.index.scifi.frame, true);
   expect('index.scifi.bg（深空底）', report.index.scifi.bg, 'rgb(4, 7, 12)');
-  /* 主按钮在组内翻转：星空 → 天域 */
+  /* 主按钮在组内翻转：星空 → 天境 */
   expect('heaven.theme', report.index.heaven.theme, 'heaven');
   expect('heaven.label', report.index.heaven.label, '切换到星空');
   expect('heaven.pressed', report.index.heaven.pressed, 'false');
-  expect('heaven.feathers', report.index.heaven.feathers, true);
+  expect('heaven.flock', report.index.heaven.feathers >= 3, true);
+  expect('heaven.arcade', report.index.heaven.arcade, true);
+  expect('heaven.trailAccessible', report.index.heaven.trailAccessible, true);
+  expect('heaven.ink.drawn', report.index.ink.drawn, true);
+  expect('heaven.ink.cleared', report.index.ink.cleared, true);
   expect('heaven.shards >= 6', report.index.heaven.shards >= 6, true);
-  expect('heaven.trail（红色轨迹层）', report.index.heaven.trail, true);
+  expect('heaven.trail（飞鸟轨迹层）', report.index.heaven.trail, true);
   expect('heaven.stage（平面图层）', report.index.heaven.stage, true);
   expect('heaven.disc（钴蓝圆盘）', report.index.heaven.disc, true);
   expect('heaven.rings >= 3', report.index.heaven.rings >= 3, true);
   expect('heaven.frames >= 2', report.index.heaven.frames >= 2, true);
   expect('heaven.dims >= 2', report.index.heaven.dims >= 2, true);
-  expect('heaven.floats（浮动层）', report.index.heaven.floats, true);
+  expect('heaven.floats（浮动色标）', report.index.heaven.floats, true);
   expect('heaven.decorationsSilent', report.index.heaven.decorationsSilent, true);
   expect('heaven.orbit（光环）', report.index.heaven.orbit, true);
-  /* ??? 再点：整组换回白天 */
+  /* 再点：整组换回白天 */
   expect('pairBack.label', report.index.pairBack.label, '切换到夜晚');
   expect('pairBack.pairOn', report.index.pairBack.pairOn, false);
 expect('nav.afterFirstClick', report.nav.afterFirst, 'index.html');

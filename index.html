@@ -9,7 +9,9 @@
   html{ --entry-paper:#dceaf4; }
   html.dark{ --entry-paper:#10151c; }
   html.prepaint{ background:var(--entry-paper); }
-  html.prepaint body{ visibility:hidden; }
+  html.prepaint body{ visibility:hidden; opacity:0; }
+  /* 初始主题直接落位，避免首帧从默认主题补间。 */
+  html.prepaint body,html.prepaint body *{ transition:none !important; }
 </style>
 <script>
   // 在外部样式加载前确定首帧配色。历史返回以本标签页的最新选择为准。

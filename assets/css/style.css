@@ -136,8 +136,9 @@ body::after{
 .intro{ display:none; }
 @media (prefers-reduced-motion:no-preference){
   .is-entering{
-    --layout-at:1.27s;
-    --art-at:calc(var(--layout-at) + 320ms);
+    /* 色板还遮住大半屏幕时开始排版，避免退场后空等一拍。 */
+    --layout-at:.94s;
+    --art-at:calc(var(--layout-at) + 410ms);
     --layout-ease:cubic-bezier(.18,.74,.17,1);
     --settle:cubic-bezier(.21,.39,.26,1);
   }
@@ -167,7 +168,7 @@ body::after{
     --side:1; --first:var(--lime-panel); --last:var(--blue-panel);
     --lag:80ms;
     display:grid; place-items:center; background:var(--entry-paper);
-    animation:intro-exit var(--layout-at) linear forwards;
+    animation:intro-exit 1.27s ease-in-out forwards;
   }
   :is([data-theme="night"],[data-theme="scifi"]) .intro{
     --lime-panel:#404a30; --blue-panel:#213f58; --seam:#141c25;
@@ -215,24 +216,14 @@ body::after{
   /* 返首页：单张角色色板盖住全屏，再沿原方向滑开，露出白底和主页。 */
   .intro.is-return .intro__field::before{
     right:calc(50% - var(--reach)); border:0;
-    background:var(--last); animation-name:home-sweep;
+    background:var(--last); animation-name:home-sweep; animation-duration:1.16s;
   }
-  .intro.is-return .intro__field::after{
-    inset:0; width:100%; transform:none; background:white;
-    animation:home-paper var(--layout-at) ease-in-out both;
-  }
-  :root.dark .intro.is-return .intro__field::after{ background:rgba(255,255,255,.18); }
+  .intro.is-return .intro__field::after{ content:none; }
   @keyframes home-sweep{
     0%{ translate:calc(2 * var(--reach)) 0; animation-timing-function:cubic-bezier(.42,0,.21,1); }
-    38%,60%{ translate:0 0; animation-timing-function:cubic-bezier(.6,0,.32,1); }
+    36%,63%{ translate:0 0; animation-timing-function:cubic-bezier(.6,0,.32,1); }
     100%{ translate:calc(-2 * var(--reach)) 0; }
   }
-  @keyframes home-paper{
-    0%,40%{ opacity:0; }
-    48%,83%{ opacity:1; }
-    100%{ opacity:0; }
-  }
-
   /* 环、短条与文字分别计时。读条保持连续，字标只改变明暗。 */
   .intro__mark{
     position:relative; width:var(--meter-size); aspect-ratio:1;
@@ -281,10 +272,11 @@ body::after{
     53%{ opacity:var(--dip,.42); }
   }
   @keyframes trace-progress{ from{ stroke-dashoffset:1; } }
-  /* 两片完全遮挡视口时撤掉底纸，后片移走时直接露出目标页。 */
+  /* 色板遮住视口时切到底纸，随着色板撤走同步露出新页面。暗色主题沿用深色底纸。 */
   @keyframes intro-exit{
-    0%,49%{ background-color:var(--entry-paper); }
-    50%,100%{ background-color:transparent; }
+    0%,40%{ background-color:var(--entry-paper); }
+    58%{ background-color:var(--seam); }
+    97%,100%{ background-color:transparent; }
   }
 }
 

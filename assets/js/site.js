@@ -402,7 +402,7 @@ function applyLabels() {
     var arrivals = art.getAnimations({ subtree: true }).filter(function (animation) {
       return ['insert-art', 'art-in', 'slide-in', 'portrait-in'].includes(animation.animationName);
     });
-    Promise.allSettled(arrivals.map(function (a) { return a.finished; })).then(function () {
+    Promise.allSettled(intro.getAnimations().concat(arrivals).map(function (a) { return a.finished; })).then(function () {
       document.body.classList.remove('is-entering');
       intro.remove();
     });
@@ -982,7 +982,7 @@ function applyLabels() {
         '<span class="portrait__word" aria-hidden="true">' + esc(c.name) + '</span>' +
         '<img class="portrait__ghost" src="' + esc(img(c.head.line || c.head.image)) + '" alt="" aria-hidden="true" decoding="async">' +
         '<img class="portrait__main" src="' + esc(img(c.head.image)) + '" alt="' +
-          esc(c.name) + ' 立绘" decoding="async">';
+          esc(c.name) + ' 立绘" decoding="async" fetchpriority="high">';
     } else if (c.portrait && c.portrait.image) {
       plate.innerHTML = imgTag(c.portrait.image, c.name + ' 立绘', 'plate__img', '');
     } else {
