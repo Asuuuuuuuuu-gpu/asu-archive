@@ -488,16 +488,17 @@ window.ARCHIVE = (function () {
       }
     },
     hero: {
-      image: 'together-picnic.jpg',
+      image: 'together-clean.jpg',
       slides: [
         {
-          file: 'together-picnic.jpg',
+          file: 'together-clean.jpg',
+          portrait: true,
           art: false,
           pos: '',
           char: ''
         },
         {
-          file: 'together-clean.jpg',
+          file: 'together-picnic.jpg',
           art: false,
           pos: '',
           char: ''
@@ -560,6 +561,12 @@ window.ARCHIVE = (function () {
     },
     labels: {
       brandEn: 'A_SU&PUGUA ARCHIVE',
+      transition: {
+        title: 'Archive',
+        index: 'for Asu&PuGua',
+        'a-su': 'for Asu',
+        pugua: 'for PuGua'
+      },
       plusText: {
         archive: 'ARCHIVE',
         'a-su': 'A_SU',
@@ -617,10 +624,11 @@ window.ARCHIVE = (function () {
         cueEnter: '进入档案',
         tbd: '待补充'
       },
-      stats: ['角色', '图集', '分类', '预留空位'],
+      stats: ['角色', '插图', '分类', '预留空位'],
       aboutMeta: '',
       shotsMore: 'ITEMS — 点击任意一张查看大图',
       footer: {
+        credit: '贡献者 ↗',
         tagline: 'A_SU & PUGUA',
         source: 'SOURCE · D:\Asu\A_su的设定图集',
         build: 'BUILD ·'

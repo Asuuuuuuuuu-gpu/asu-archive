@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>文案编辑器 · A_SU ARCHIVE</title>
+<title>档案编辑器 · A_SU ARCHIVE</title>
 <style>
   :root{
     --bg:#0d0f12; --panel:#14171b; --panel-2:#191d22; --line:#262b32;
@@ -39,11 +39,10 @@
   /* 主体 */
   .main{flex:1;display:flex;min-height:0}
   .pane{overflow:auto}
-  .form{flex:0 0 52%;max-width:760px;padding:18px 20px 80px;border-right:1px solid var(--line)}
   .prev{flex:1;display:flex;flex-direction:column;background:#08090b;min-width:0}
   .prev__bar{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--panel)}
   .prev__bar span{font:10px/1 var(--mono);letter-spacing:.14em;color:var(--ink-3)}
-  .prev iframe{flex:1;width:100%;border:0;background:#fff}
+  .prev iframe{border:0}
 
   /* 分区 */
   section{margin-bottom:26px}
@@ -52,8 +51,7 @@
     font:11px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--acc);
   }
   .sec-h::after{content:"";flex:1;height:1px;background:var(--line)}
-  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
-  .grid--one{grid-template-columns:1fr}
+  .grid{display:grid;gap:10px 14px}
   label.f{display:flex;flex-direction:column;gap:5px}
   label.f > i{font:10px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);font-style:normal}
   input,textarea,select{
@@ -75,7 +73,6 @@
   th,td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
   th{font:10px/1 var(--mono);letter-spacing:.12em;color:var(--ink-3);text-transform:uppercase}
   td input,td textarea{padding:6px 8px;font-size:12.5px}
-  .ro{color:var(--ink-3);font:11px/1.4 var(--mono);word-break:break-all}
   .tbl-wrap{margin-top:12px}
   .tbl-wrap > h4{margin:0 0 6px;font:10px/1 var(--mono);letter-spacing:.14em;color:var(--ink-3);text-transform:uppercase}
 
@@ -87,36 +84,116 @@
   }
   .toast.on{opacity:1;transform:translateX(-50%)}
   .toast.err{border-color:#e06060}
+
+  :root{--bg:#101317;--line:#30363e;--ink-3:#99a6b4;--acc:#89cafa;color-scheme:dark}
+  .bar{padding:13px 20px}
+  .bar h1{font:700 15px/1.4 var(--sans);letter-spacing:.05em}
+  .bar h1::before,.sec-h::before{content:"";display:inline-block;background:var(--acc);transform:skew(-30deg);width:8px;height:13px;box-shadow:5px 0 var(--panel),8px 0 #c6df62;margin-right:20px}
+  .bar .tag{color:var(--ink-2);letter-spacing:.1em;font-size:11px;border:0}
+  .btn,.dirty,.sec-h,.tbl-wrap > h4,label.f > i,th,.hint{font:12px/1.45 var(--sans);letter-spacing:.02em;text-transform:none}
+  .btn{white-space:nowrap;padding:7px 12px}
+  .btn--primary{font-weight:600}
+  .btn[aria-pressed="true"]{border-color:var(--acc);color:var(--acc);background:#213545}
+  .btn:focus-visible,summary:focus-visible{outline:2px solid var(--acc)}
+  .work{flex:0 0 clamp(470px,44%,680px);display:flex;flex-direction:column;min-width:0;border-right:1px solid var(--line)}
+  .tabs{background:var(--panel);display:flex;border-bottom:1px solid var(--line)}
+  .tabs .btn{flex:1;padding:13px 6px;background:none;border-width:0 0 2px;border-color:transparent;font-size:13px}
+  .tabs .btn[aria-pressed="true"]{border-color:var(--acc)}
+  .form{flex:1;min-width:0;scrollbar-gutter:stable;padding:22px 16px 60px 20px;border:0}
+  .sec-h{font-size:14px;font-weight:600;color:var(--ink);gap:8px;margin:0 0 16px}
+  .sec-h::before{height:10px;width:4px;background:var(--acc);box-shadow:none;margin:0;transform:none}
+  .sec-h .btn{order:2}
+  .grid+.grid,.grid+.tbl-wrap,article+section{margin-top:12px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid--one{grid-template-columns:1fr}
+  .f{min-width:0}
+  .f > i,th{color:var(--ink-2)!important}
+  .hint{display:block;margin-top:6px}
+  .tbl-wrap > h4{color:var(--acc);margin:20px 0 10px}
+  input,textarea,select{min-width:0;accent-color:var(--acc)}
+  input[type=checkbox]{width:16px;height:16px;margin:0;vertical-align:middle}
+  input:read-only:not([type=checkbox]){color:var(--ink-3)}
+  .row{display:flex;align-items:center;gap:8px}
+  .row>*{min-width:0}
+  .row .btn,.row select,.row input[type=checkbox]{flex:none}
+  .row select,.prev__bar select{width:auto}
+  .row strong,.sp{flex:1}
+  .row strong{font-size:13px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .card > h3{font:600 14px/1.4 var(--sans);letter-spacing:.04em;color:var(--ink)}
+  .slide{display:grid;grid-template-columns:min(23%,124px) minmax(0,1fr);gap:14px;padding:12px;margin-bottom:10px}
+  .slide img{max-height:166px}
+  .slide img,.thumb{width:100%;height:100%;min-height:0;object-fit:cover;object-position:50% 34%;background:#232932}
+  .slide b{font:600 15px var(--mono);color:var(--acc);margin-right:auto}
+  .slide .row+.row,.slide input+.row,.slide .row+input{margin-top:8px}
+  .slide .row .btn{padding:4px 10px}
+  .slide .row select{flex:1;padding:6px}
+  .slide label{font-size:12px;white-space:nowrap;color:var(--ink-2)}
+  .sheet{padding:12px;background:var(--panel);border:1px solid var(--line);margin:10px 0}
+  .sheet .thumb{width:54px;height:46px;flex:none}
+  .sheet .grid{margin-top:8px;grid-template-columns:1fr .7fr 1.3fr;gap:8px}
+  .sheet .nested{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
+  .sheet .nested .grid{grid-template-columns:1fr 1fr}
+  summary{cursor:pointer;color:var(--acc);font-size:12px;padding:12px 0 0}
+  .seg{display:flex;gap:6px;margin-bottom:16px}
+  .prev__bar{gap:7px;flex-wrap:wrap;padding:7px 12px}
+  .prev__bar select{padding:7px 8px;font-size:12px}
+  .prev__bar .btn{padding:7px 10px}
+  .viewport{position:relative;flex:1;overflow:hidden;background:radial-gradient(#24292f .8px,transparent .9px) center / 14px 14px,#0c0e11}
+  .viewport iframe{position:absolute;left:50%;top:50%;background:#10151c;outline:1px solid var(--line);transform:translate(-50%,-50%) scale(var(--scale,1))}
+  #size{font:11px var(--mono);color:var(--ink-3);text-align:center;padding:10px;background:#0c0e11}
+  @media(max-width:960px){.work{flex-basis:50%}.bar .tag{display:none}.prev__bar .sp{display:none}}
+  @media(max-width:810px){
+    .bar{gap:6px;flex-wrap:wrap;padding:8px}.bar .btn{padding:6px}.main{flex-direction:column}
+    .work{flex:1;min-height:0;border:0}.prev{flex:0 0 40%}.form{padding:12px;scrollbar-gutter:auto}
+    .slide{grid-template-columns:65px minmax(0,1fr);gap:8px;padding:8px}.prev__bar{padding:5px;gap:4px}
+    .tabs .btn,.prev__bar .btn{padding:7px 5px}.prev__bar select{max-width:96px}
+    #size{display:none}
+  }
+
 </style>
 </head>
 <body>
-
 <div class="bar">
-  <h1>文案编辑器</h1>
-  <span class="tag">A_SU ARCHIVE</span>
+  <h1>档案编辑器</h1>
+  <span class="tag">A_SU &amp; PUGUA</span>
   <span class="dirty" id="dirty">未保存</span>
   <span class="sp"></span>
-  <button class="btn" id="btnRestore" title="用上一次保存前的备份覆盖 data.js">还原上一版</button>
+  <button class="btn" id="btnRestore">还原上一版</button>
   <button class="btn" id="btnReload">重新载入</button>
-  <button class="btn btn--primary" id="btnSave">保存到 data.js</button>
+  <button class="btn btn--primary" id="btnSave" title="Ctrl + S">保存更改</button>
 </div>
-
 <div class="main">
-  <div class="pane form" id="form">载入中…</div>
+  <div class="work">
+    <nav class="tabs" aria-label="编辑内容">
+      <button class="btn" data-tab="home">首页</button>
+      <button class="btn" data-tab="characters">角色</button>
+      <button class="btn" data-tab="gallery">画廊</button>
+      <button class="btn" data-tab="about">关于</button>
+      <button class="btn" data-tab="labels">界面</button>
+      <button class="btn" data-tab="site">站点</button>
+    </nav>
+    <div class="pane form" id="form">载入中…</div>
+  </div>
   <div class="prev">
     <div class="prev__bar">
-      <span>预览</span>
-      <button class="btn" data-w="1440" id="wDesktop">桌面</button>
-      <button class="btn" data-w="390" id="wMobile">手机</button>
+      <select id="previewPage" aria-label="预览页面"></select>
+      <select id="previewTheme" aria-label="预览主题">
+        <option value="day">白天</option><option value="night">夜晚</option>
+        <option value="heaven">天境</option><option value="scifi">星空</option>
+      </select>
       <span class="sp"></span>
-      <button class="btn" id="btnRefresh">刷新</button>
+      <button class="btn" id="wDesktop" aria-pressed="true">桌面</button>
+      <button class="btn" id="wMobile" aria-pressed="false">手机</button>
+      <button class="btn" id="btnRefresh" title="预览当前改动，无需保存">预览草稿</button>
     </div>
-    <iframe id="pv" src="/index.html" title="预览"></iframe>
+    <div class="viewport"><iframe id="pv" title="站点预览"></iframe></div>
+    <div id="size"></div>
   </div>
 </div>
+<datalist id="assets"></datalist>
+<div class="toast" id="toast" role="status"></div>
 
-<div class="toast" id="toast"></div>
-
+<script src="/assets/js/gallery-index.js"></script>
 <script src="/assets/js/data.js"></script>
 <script>
 (function () {
@@ -124,6 +201,15 @@
 
   var S = JSON.parse(JSON.stringify(window.ARCHIVE));
   var dirty = false;
+  var tab = 'home', charIndex = 0, galleryId = 'together';
+  var slides = S.hero.slides || [S.hero.image];
+  S.hero.slides = slides = slides.map(function (s) {
+    // 旧版可直接填文件名。保留竖图标记、雾感和扩展字段。
+    if (typeof s === 'string') return { file: s, art: false };
+    if (typeof s.art === 'string') s.art = s.art === 'true';
+    if (typeof s.portrait === 'string') s.portrait = s.portrait === 'true';
+    return s;
+  });
 
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var esc = function (s) {
@@ -138,7 +224,10 @@
   }
   function setPath(obj, p, v) {
     var ks = p.split('.'), last = ks.pop(), o = obj;
-    ks.forEach(function (k) { o = o[k]; });
+    ks.forEach(function (k, i) {
+      if (!Object.hasOwn(o, k) || o[k] == null) o[k] = /^\d+$/.test(ks[i+1] || last) ? [] : {};
+      o = o[k];
+    });
     o[last] = v;
   }
 
@@ -149,7 +238,7 @@
     var type = opts.type || 'text';
     var val = v == null ? '' : v;
     var hint = opts.hint ? '<span class="hint">' + esc(opts.hint) + '</span>' : '';
-    var attrs = 'data-path="' + path + '"' +
+    var attrs = 'data-path="' + esc(path) + '"' + (opts.asset ? ' list="assets"' : '') +
       (type === 'tags' ? ' data-type="tags"' : '') +
       (type === 'number' ? ' data-type="number"' : '') +
       (opts.nullable ? ' data-nullable="1"' : '');
@@ -159,10 +248,6 @@
       input = '<textarea ' + attrs + '>' + esc(val) + '</textarea>';
     } else if (type === 'tags') {
       input = '<input ' + attrs + ' value="' + esc((v || []).join(', ')) + '" placeholder="用逗号分隔">';
-    } else if (type === 'select') {
-      input = '<select ' + attrs + '>' + opts.options.map(function (o) {
-        return '<option value="' + esc(o) + '"' + (o === val ? ' selected' : '') + '>' + esc(o) + '</option>';
-      }).join('') + '</select>';
     } else {
       input = '<input ' + attrs + ' type="' + (type === 'number' ? 'number' : 'text') + '" value="' + esc(val) + '"' +
         (opts.placeholder ? ' placeholder="' + esc(opts.placeholder) + '"' : '') + '>';
@@ -174,27 +259,92 @@
     return '<div class="grid' + (one ? ' grid--one' : '') + '">' + inner + '</div>';
   }
 
-  /* ---------- 各分区 ---------- */
-  function secSite() {
-    return '<section><h2 class="sec-h">站点</h2>' + grid(
-      field('站点名 site.name', 'site.name') +
-      field('副名 site.cn', 'site.cn') +
-      field('版本 site.version', 'site.version') +
-      field('标语 site.tagline', 'site.tagline') +
-      field('分类 categories（逗号分隔）', 'categories', { type: 'tags', hint: '决定画廊筛选项和关于表的分类行' }) +
-      field('计数器名 counter.name', 'site.counter.name', { hint: 'Moe-counter 的计数键，改了就是新计数' }) +
-      field('计数器主题 counter.theme', 'site.counter.theme', { type: 'select', options: ['moebooru', 'gelbooru', 'rule34', 'moe'] })
-    ) + '</section>';
+
+  function heading(title, action) {
+    return '<h2 class="sec-h">' + esc(title) + (action || '') + '</h2>';
+  }
+
+  function section(title, content) {
+    return '<section>' + heading(title) + content + '</section>';
+  }
+
+  function option(value, label, selected) {
+    return '<option value="' + esc(value) + '"' + (value === selected ? ' selected' : '') + '>' + esc(label) + '</option>';
+  }
+
+  function assetUrl(file) {
+    var rel = (window.GALLERY_MAP || {})[file] || file || '';
+    return '/assets/img/' + rel.split('/').map(encodeURIComponent).join('/');
   }
 
   function secHero() {
-    return '<section><h2 class="sec-h">首页主视觉</h2>' + grid(
-      field('小标签 hero.label', 'hero.label') +
-      field('轮换间隔（毫秒）', 'hero.slideInterval', { type: 'number' }) +
-      field('主标题 hero.title1', 'hero.title1') +
-      field('副标题 hero.title2', 'hero.title2') +
-      field('中文名 hero.cn', 'hero.cn')
-    ) + grid(field('引导语 hero.lead', 'hero.lead', { type: 'textarea' }), true) + '</section>';
+    return section('首页主视觉', grid(
+      field('主标题', 'hero.title1') + field('副标题', 'hero.title2') +
+      field('中文标题', 'hero.cn') + field('轮换间隔（毫秒）', 'hero.slideInterval', { type: 'number' })
+    )) + secSlides();
+  }
+
+  function secSlides() {
+    var rows = slides.map(function (s, i) {
+      var p = 'hero.slides.' + i;
+      var roles = option('', '无角色', s.char) + S.characters.map(function (c) {
+        return option(c.id, c.name, s.char);
+      }).join('');
+      return '<article class="card slide" data-slide="' + i + '">' +
+        '<img ' + (s.file ? 'src="' + esc(assetUrl(s.file)) + '"' : '') + ' alt="轮播图 ' + (i+1) + '">' +
+        '<div><div class="row"><b>' + String(i+1).padStart(2,'0') + (i ? '' : ' · 首图') + '</b>' +
+        '<button class="btn" data-move="-1" aria-label="上移"' + (i ? '' : ' disabled') + '>↑</button>' +
+        '<button class="btn" data-move="1" aria-label="下移"' + (i+1 < slides.length ? '' : ' disabled') + '>↓</button>' +
+        '<button class="btn" data-remove-slide' + (slides.length === 1 ? ' disabled' : '') + '>移除</button></div>' +
+        '<input aria-label="轮播图片" list="assets" data-path="' + p + '.file" value="' + esc(s.file) + '">' +
+        '<div class="row"><select aria-label="图片类型" data-path="' + p + '.art" data-type="bool">' +
+          option(false, '插画', !!s.art) + option(true, '立绘', !!s.art) + '</select>' +
+        '<select aria-label="角色" data-path="' + p + '.char">' + roles + '</select>' +
+        '<select aria-label="立绘雾感" data-path="' + p + '.tone">' +
+          option('', '默认雾', s.tone || '') + option('soft', '浅雾', s.tone) + option('none', '无雾', s.tone) + '</select></div>' +
+        '<div class="row"><input aria-label="画面焦点" data-path="' + p + '.pos" value="' + esc(s.pos) + '" placeholder="默认焦点 · 如 50% 36%">' +
+        '<label><input type="checkbox" data-path="' + p + '.portrait"' + (s.portrait ? ' checked' : '') + '> 竖图</label></div></div></article>';
+    }).join('');
+    return '<section id="slides">' + heading('首页轮播', '<button class="btn" data-add-slide>＋ 添加图片</button>') + rows + '</section>';
+  }
+
+  function secSite() {
+    return section('站点与页脚', grid(
+      field('站点名称', 'site.name') + field('顶栏字标', 'labels.brandEn') +
+      field('首页浏览器标题', 'labels.titles.index') + field('档案页浏览器标题', 'labels.titles.character') +
+      field('页脚署名', 'labels.footer.tagline') + field('贡献者链接文字', 'labels.footer.credit')
+    )) + section('访问计数器', grid(
+      field('计数器名称', 'site.counter.name') + field('计数器主题', 'site.counter.theme')
+    ));
+  }
+
+  function secLabels() {
+    var names = S.characters.map(function (c) { return field(c.name, 'labels.transition.' + c.id); }).join('');
+    var dots = S.characters.map(function (c) { return field(c.name, 'labels.plusText.' + c.id); }).join('');
+    return section('转场字标', grid(
+        field('主行', 'labels.transition.title') + field('首页', 'labels.transition.index') + names
+      )) + section('点阵背景', grid(field('首页', 'labels.plusText.archive') + dots)) +
+      section('顶部导航', grid(
+        field('首页', 'labels.nav.home') + field('双人图集', 'labels.nav.cur') + field('关于', 'labels.nav.about') +
+        field('返回首页', 'labels.nav.idx') + field('档案', 'labels.nav.dossier') + field('画廊', 'labels.nav.gallery')
+      )) + section('按钮', grid(
+        field('双人图集', 'labels.buttons.cur') + field('关于本站', 'labels.buttons.about') +
+        field('查看画廊', 'labels.buttons.gallery') + field('返回索引', 'labels.buttons.back') +
+        field('进入档案', 'labels.buttons.enter')
+      )) + section('分区标题', grid(
+        field('双人 · 中', 'labels.heads.cur.cn') + field('双人 · 英', 'labels.heads.cur.en') +
+        field('档案 · 中', 'labels.heads.dossier.cn') + field('档案 · 英', 'labels.heads.dossier.en') +
+        field('画廊 · 中', 'labels.heads.gallery.cn') + field('画廊 · 英', 'labels.heads.gallery.en')
+      )) + section('提示文字', grid(
+        field('展开角色', 'labels.hints.cueOpen') + field('进入档案', 'labels.hints.cueEnter') +
+        field('待补充', 'labels.hints.tbd')
+      ));
+  }
+
+  function groups(items, current) {
+    return '<div class="seg">' + items.map(function (item) {
+      return '<button class="btn" data-group="' + esc(item.id) + '" aria-pressed="' + (item.id === current) + '">' + esc(item.name) + '</button>';
+    }).join('') + '</div>';
   }
 
   function secChar(c, ci) {
@@ -205,23 +355,7 @@
         '<td style="width:88px"><input data-path="' + fp + '.k" value="' + esc(f.k) + '"></td>' +
         '<td><input data-path="' + fp + '.v" data-nullable="1" value="' + esc(f.v == null ? '' : f.v) + '" placeholder="留空 = 待补充"></td>' +
         '<td style="width:56px"><input type="checkbox" data-path="' + fp + '.wide" data-type="bool"' + (f.wide ? ' checked' : '') + ' title="通栏（占满两列）"></td>' +
-'<td style="width:34px"><button type="button" class="btn" data-del-field="' + ci + ':' + fi + '" title="删掉这一行">×</button></td>' +
-        '</tr>';
-    }).join('');
-
-    var cats = (S.categories || []).map(function (x) {
-      return '<option value="' + esc(x) + '"' + (x === '__cur__' ? ' selected' : '') + '>';
-    });
-    var imgs = (c.images || []).map(function (im, ii) {
-      var ip = p + '.images.' + ii;
-      var sel = '<select data-path="' + ip + '.cat">' + (S.categories || []).map(function (x) {
-        return '<option value="' + esc(x) + '"' + (x === im.cat ? ' selected' : '') + '>' + esc(x) + '</option>';
-      }).join('') + '</select>';
-      return '<tr>' +
-        '<td class="ro" style="width:132px">' + esc(im.file) + '</td>' +
-        '<td style="width:96px">' + sel + '</td>' +
-        '<td><input data-path="' + ip + '.title" value="' + esc(im.title) + '"></td>' +
-        '<td><input data-path="' + ip + '.note" data-nullable="1" value="' + esc(im.note || '') + '" placeholder="可留空"></td>' +
+        '<td style="width:34px"><button type="button" class="btn" data-del-field="' + ci + ':' + fi + '" title="删掉这一行">×</button></td>' +
         '</tr>';
     }).join('');
 
@@ -229,48 +363,43 @@
       '<h3>' + esc(c.name || ('角色 ' + (ci + 1))) + '　·　' + esc(c.code || '') + '</h3>' +
       '<div class="card__body">' +
         grid(
-          field('显示名 name', p + '.name') +
-          field('英文名 latin', p + '.latin') +
-          field('编号 code', p + '.code') +
-          field('分类 cat', p + '.cat')
+          field('显示名', p + '.name') +
+          field('英文名', p + '.latin') +
+          field('编号', p + '.code') +
+          field('分类', p + '.cat')
         ) +
-        grid(field('标签 tags（逗号分隔）', p + '.tags', { type: 'tags' }), true) +
-        grid(field('简介 lead', p + '.lead', { type: 'textarea' }), true) +
+        grid(field('标签', p + '.tags', { type: 'tags' }), true) +
+        grid(field('简介', p + '.lead', { type: 'textarea' }), true) +
+        grid(
+          field('首页序号', p + '.index') + field('展开插画', p + '.card.image', { asset: true }) +
+          field('档案立绘', p + '.head.image', { asset: true }) + field('立绘轮廓', p + '.head.line', { asset: true })
+        ) +
 
         '<div class="tbl-wrap"><h4>档案表（' + (c.fields || []).length + ' 行）</h4>' +
           '<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">' +
             '<button type="button" class="btn" data-add-field="' + ci + '">＋ 加一行</button>' +
-            '<span class="hint" style="margin:0">改完点右上角保存</span></div>' +
+            '<span class="hint" style="margin:0">留空的内容会显示为待补充</span></div>' +
           '<table><thead><tr><th>标签</th><th>内容</th><th>通栏</th><th></th></tr></thead><tbody>' + fields + '</tbody></table></div>' +
 
-        '<div class="tbl-wrap"><h4>画廊条目（' + (c.images || []).length + ' 张）</h4>' +
-          '<table><thead><tr><th>文件</th><th>分类</th><th>标题</th><th>注释</th></tr></thead><tbody>' + imgs + '</tbody></table></div>' +
       '</div></div>';
   }
 
-  function secTogether() {
-    var rows = (S.together || []).map(function (t, i) {
-      var p = 'together.' + i;
-      return '<tr><td class="ro" style="width:150px">' + esc(t.file) + '</td>' +
-        '<td><input data-path="' + p + '.title" value="' + esc(t.title) + '"></td>' +
-        '<td><input data-path="' + p + '.note" data-nullable="1" value="' + esc(t.note || '') + '"></td></tr>';
-    }).join('');
-    return '<section><h2 class="sec-h">双人图集</h2>' +
-      '<table><thead><tr><th>文件</th><th>标题</th><th>注释</th></tr></thead><tbody>' + rows + '</tbody></table>' +
-      '</section>';
-  }
 
   function secAbout() {
     if (!S.about) S.about = { title: '', subtitle: '', paragraphs: [] };
     var ab = S.about;
-    return '<section><h2 class="sec-h">关于</h2>' + grid(
-      field('标题 about.title', 'about.title') +
-      field('副标题 about.subtitle', 'about.subtitle')
+    return section('关于页引导语', grid(field('正文', 'hero.lead', { type: 'textarea' }), true)) +
+      section('统计', grid(
+        field('角色', 'labels.stats.0') + field('插图', 'labels.stats.1') + field('分类', 'labels.stats.2') +
+        field('分类清单', 'categories', { type: 'tags' })
+      )) + '<section><h2 class="sec-h">使用说明</h2>' + grid(
+      field('标题', 'about.title') +
+      field('副标题', 'about.subtitle')
     ) +
       '<div class="tbl-wrap"><h4>段落（一行一段）</h4>' +
       '<textarea data-path="about.paragraphs" data-type="lines" style="min-height:130px">' +
       esc((Array.isArray(ab.paragraphs) ? ab.paragraphs : String(ab.paragraphs || '').split(/\r?\n/)).join('\n')) + '</textarea>' +
-      '<span class="hint">任何文本框里按回车都会生效，页面上会跟着换行</span></div>' +
+      '</div>' +
 
       '<div class="tbl-wrap" style="margin-top:14px">' +
         '<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">' +
@@ -281,133 +410,195 @@
         (((S.about || {}).table) || []).map(function (r, i) {
           return '<tr>' +
             '<td style="width:96px"><input data-path="about.table.' + i + '.k" value="' + esc(r.k || '') + '"></td>' +
-            '<td><input data-path="about.table.' + i + '.v" value="' + esc(r.v || '') + '"></td>' +
+            '<td><input data-value data-path="about.table.' + i + '.v" value="' + esc(isTotal(r.k) ? files.size : r.v || '') + '"' +
+              (isTotal(r.k) ? ' readonly' : '') + '></td>' +
             '<td style="width:34px"><button type="button" class="btn" data-del-spec="' + i + '">×</button></td>' +
             '</tr>';
         }).join('') +
         '</tbody></table>' +
-        '<span class="hint">这几行完全由你写，不再自动统计</span></div>' +
+        '<span class="hint">插图总数根据图库文件自动计算。</span></div>' +
       '</section>';
   }
 
-  function secSlides() {
-    var h = S.hero;
-    if (!Array.isArray(h.slides)) h.slides = [];
-    /* 字符串统一成对象，方便逐张编辑 */
-    h.slides = h.slides.map(function (s) {
-      return typeof s === 'string'
-        ? { file: s, art: false, pos: '' }
-        : { file: s.file, art: !!s.art, pos: s.pos || '', char: s.char || '' };
+
+  // 单图用文件路径，系列用目录。只提交改动过的属性，不覆盖扫描得到的其它元数据。
+  var catalog = window.GALLERY || {};
+  var map = window.GALLERY_MAP || {};
+  var rows = [], gallery = {};
+  var files = new Set();
+  function register(path, initial, image) {
+    var row = { path: path, image: image, initial: initial, values: Object.assign({}, initial), id: rows.length };
+    rows.push(row);
+    return row;
+  }
+  Object.keys(catalog).forEach(function (id) {
+    gallery[id] = catalog[id].map(function (it) {
+      var row = register(it.dir || it.file, { title: it.title, note: it.note, cat: it.cat }, it.cover || it.file);
+      if (!it.files) files.add(it.file);
+      else row.children = it.files.map(function (file) {
+        files.add(file);
+        return register(file, { title: map['__title__' + file] || '', note: map['__note__' + file] || '' }, file);
+      });
+      return row;
     });
-    var rows = h.slides.map(function (s, i) {
-      var p = 'hero.slides.' + i;
-      return '<tr>' +
-        '<td class="ro" style="width:150px">' + esc(s.file) + '</td>' +
-        '<td style="width:92px"><select data-path="' + p + '.art" data-type="bool">' +
-          '<option value="false"' + (!s.art ? ' selected' : '') + '>照片</option>' +
-          '<option value="true"' + (s.art ? ' selected' : '') + '>立绘</option></select></td>' +
-        '<td style="width:92px"><select data-path="' + p + '.tone">' +
-          ['', 'soft', 'none'].map(function (t) {
-            return '<option value="' + t + '"' + ((s.tone || '') === t ? ' selected' : '') + '>' +
-              (t === '' ? '默认雾' : t === 'soft' ? '浅雾' : '不上雾') + '</option>';
-          }).join('') + '</select></td>' +
-        '<td><input data-path="' + p + '.pos" value="' + esc(s.pos || '') +
-          '" placeholder="留空=默认；可写 50% 20%"></td>' +
-        '</tr>';
-    }).join('');
-    return '<section><h2 class="sec-h">首页轮换</h2>' +
-      '<table><thead><tr><th>图片</th><th>类型</th><th>雾感</th><th>焦点位置 pos</th></tr></thead><tbody>' +
-      rows + '</tbody></table>' +
-      '<span class="hint">「立绘」会完整显示并贴右下角，照片则铺满；焦点位置只在写了 pos 时生效（如 50% 20%）。</span>' +
-      '</section>';
+  });
+  var assets = new Set(files);
+  slides.forEach(function (s) { assets.add(s.file); });
+  S.characters.forEach(function (c) {
+    assets.add(c.card?.image); assets.add(c.head?.image); assets.add(c.head?.line);
+  });
+  $('#assets').innerHTML = Array.from(assets).filter(Boolean).map(function (file) {
+    return option(file, file.split('/').pop());
+  }).join('');
+
+  function galleryChanges() {
+    var edits = [];
+    rows.forEach(function (row) {
+      var edit = { path: row.path };
+      Object.keys(row.initial).forEach(function (key) {
+        if (row.initial[key] !== row.values[key]) edit[key] = row.values[key];
+      });
+      if (Object.keys(edit).length > 1) edits.push(edit);
+    });
+    return edits;
   }
 
-  function secLabels() {
-    if (!S.labels) S.labels = {};
-    function arr(path, n, label) {
-      var out = '';
-      for (var i = 0; i < n; i++) out += field(label + ' ' + (i + 1), path + '.' + i);
-      return out;
+  function galleryRow(row, nested) {
+    function input(key, label) {
+      return '<label class="f"><i>' + label + '</i><input data-row="' + row.id + '" data-key="' + key +
+        '" value="' + esc(row.values[key]) + '"></label>';
     }
-    return '<section><h2 class="sec-h">界面文字</h2>' +
-      grid(
-        field('顶栏「设定档案」', 'labels.brandCn') +
-        field('右上角标记', 'labels.topMeta') +
-        field('索引标题', 'labels.indexHead') +
-        field('关于区右侧小字', 'labels.aboutMeta')
-      ) +
-      '<div class="tbl-wrap"><h4>导航 · 主页</h4>' + grid(
-        field('首页', 'labels.nav.home') + field('双人', 'labels.nav.cur') + field('关于', 'labels.nav.about')
-      ) + grid(
-        field('手机简写 首页', 'labels.navShort.home') + field('手机简写 双人', 'labels.navShort.cur') +
-        field('手机简写 关于', 'labels.navShort.about')
-      ) + '</div>' +
-      '<div class="tbl-wrap"><h4>导航 · 详情页</h4>' + grid(
-        field('索引', 'labels.nav.idx') + field('档案', 'labels.nav.dossier') + field('画廊', 'labels.nav.gallery')
-      ) + grid(
-        field('手机简写 索引', 'labels.navShort.idx') + field('手机简写 档案', 'labels.navShort.dossier') +
-        field('手机简写 画廊', 'labels.navShort.gallery')
-      ) + '</div>' +
-      '<div class="tbl-wrap"><h4>按钮</h4>' + grid(
-        field('双人图集', 'labels.buttons.cur') + field('关于本站', 'labels.buttons.about') +
-        field('查看画廊', 'labels.buttons.gallery') + field('返回索引', 'labels.buttons.back') +
-        field('进入档案', 'labels.buttons.enter')
-      ) + '</div>' +
-      '<div class="tbl-wrap"><h4>分区标题</h4>' + grid(
-        field('双人 · 中', 'labels.heads.cur.cn') + field('双人 · 英', 'labels.heads.cur.en') +
-        field('档案 · 中', 'labels.heads.dossier.cn') + field('档案 · 英', 'labels.heads.dossier.en') +
-        field('画廊 · 中', 'labels.heads.gallery.cn') + field('画廊 · 英', 'labels.heads.gallery.en')
-      ) + '</div>' +
-      '<div class="tbl-wrap"><h4>提示语</h4>' + grid(
-        field('索引提示', 'labels.hints.duo') + field('大图提示', 'labels.hints.shots') +
-        field('画廊提示', 'labels.hints.gallery') + field('展开详情', 'labels.hints.cueOpen') +
-        field('进入档案', 'labels.hints.cueEnter') + field('待补充', 'labels.hints.tbd')
-      ) + '</div>' +
-      '<div class="tbl-wrap"><h4>统计标签</h4>' + grid(arr('labels.stats', 4, '统计')) + '</div>' +
-      '<div class="tbl-wrap"><h4>关于表格标签</h4>' + grid(arr('labels.spec', 7, '表格')) + '</div>' +
-      '<div class="tbl-wrap"><h4>页脚与页面标题</h4>' + grid(
-        field('页脚主文案', 'labels.footer.tagline') + field('来源', 'labels.footer.source') +
-        field('构建前缀', 'labels.footer.build') + field('首页浏览器标题', 'labels.titles.index') +
-        field('详情页浏览器标题', 'labels.titles.character') + field('双人图集提示', 'labels.shotsMore')
-      ) + '</div>' +
-      '<span class="hint">这些是界面上的固定文字；角色名、简介、画廊标题那些在上面的「角色」区。</span>' +
-      '</section>';
+    return '<div class="' + (nested ? 'nested' : 'sheet') + '">' +
+      '<div class="row"><img class="thumb" loading="lazy" src="' + esc(assetUrl(row.image)) + '" alt="">' +
+      '<strong title="' + esc(row.path) + '">' + esc(row.path.split('/').pop()) + '</strong></div>' +
+      grid(input('title', row.children ? '系列标题' : '标题') + (nested ? '' : input('cat', '分类')) + input('note', '说明')) +
+      (row.children ? '<details><summary>系列内的 ' + row.children.length + ' 张图片</summary>' +
+        row.children.map(function (child) { return galleryRow(child, true); }).join('') + '</details>' : '') +
+      '</div>';
   }
+
+  function secGallery() {
+    var names = [{ id: 'together', name: '双人图集' }].concat(S.characters);
+    var group = gallery[galleryId] || [];
+    return groups(names, galleryId) + heading('画廊 · ' + group.length + ' 项') +
+      (group.length ? group.map(function (row) { return galleryRow(row, false); }).join('') :
+        '<p>暂无图片，请检查图集目录并重新扫描。</p>');
+  }
+
+  // 只在本地编辑器的预览框里替换内容，预览不写入磁盘。
+  window.__archivePreview = function (win) {
+    if (win !== $('#pv').contentWindow) return;
+    win.__ARCHIVE_PREVIEW__ = true;
+    win.ARCHIVE = JSON.parse(JSON.stringify(S));
+    Object.keys(gallery).forEach(function (id) {
+      gallery[id].forEach(function (row, i) {
+        var item = win.GALLERY[id][i];
+        Object.assign(item, row.values);
+        (row.children || []).forEach(function (child) {
+          ['title', 'note'].forEach(function (key) {
+            var k = '__' + key + '__' + child.path;
+            if (k in win.GALLERY_MAP || child.initial[key] !== child.values[key]) win.GALLERY_MAP[k] = child.values[key];
+          });
+        });
+      });
+    });
+  };
 
   function render() {
-    var html = secSite() + secHero() + secAbout() + secSlides() + secLabels() +
-      '<section><h2 class="sec-h">角色</h2>' +
-      (S.characters || []).map(secChar).join('') + '</section>' +
-      secTogether();
-    $('#form').innerHTML = html;
+    var sections = { home: secHero, about: secAbout, site: secSite, labels: secLabels, gallery: secGallery,
+      characters: function () {
+        return groups(S.characters, S.characters[charIndex].id) + secChar(S.characters[charIndex], charIndex);
+      }
+    };
+    document.querySelectorAll('[data-tab]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.tab === tab));
+    });
+    $('#form').innerHTML = sections[tab]();
   }
-
-  /* ---------- 输入 ---------- */
-  document.addEventListener('input', function (e) {
-    var el = e.target;
-    if (!el || !el.dataset || !el.dataset.path) return;
-    var v = el.value;
-    if (el.type === 'checkbox') v = el.checked;
-      else if (el.dataset.type === 'number') v = Number(v) || 0;
-    else if (el.dataset.type === 'tags') v = v.split(/[,，\s]+/).filter(Boolean);
-      else if (el.dataset.type === 'lines') v = v.split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean);
-    else if (el.dataset.nullable === '1' && v.trim() === '') v = null;
-    setPath(S, el.dataset.path, v);
-    markDirty(true);
-  });
-
-  document.addEventListener('change', function (e) {
-    var el = e.target;
-    if (el && el.tagName === 'SELECT' && el.dataset.path) {
-      setPath(S, el.dataset.path, el.value);
-      markDirty(true);
-    }
-  });
 
   function markDirty(on) {
     dirty = on;
     $('#dirty').classList.toggle('on', on);
   }
+
+  function syncFirst() {
+    if (slides[0]) S.hero.image = slides[0].file;
+  }
+  syncFirst();
+
+  function edit(el) {
+    var d = el.dataset;
+    if (d.row != null) {
+      rows[d.row].values[d.key] = el.value;
+    } else if (d.path) {
+      var v = el.value;
+      if (el.type === 'checkbox') v = el.checked;
+      else if (d.type === 'bool') v = v === 'true';
+      else if (d.type === 'number') v = Number(v) || 0;
+      else if (d.type === 'tags') v = v.split(/[,，]/).map(function (x) { return x.trim(); }).filter(Boolean);
+      else if (d.type === 'lines') v = v.split(/\r?\n/).filter(function (x) { return x.trim(); });
+      else if (d.nullable && !v.trim()) v = null;
+      setPath(S, d.path, v);
+      if (d.path === 'hero.slides.0.file') syncFirst();
+      if (/^about\.table\.\d+\.k$/.test(d.path)) {
+        var value = el.closest('tr').querySelector('input[data-value]');
+        value.readOnly = isTotal(v);
+        value.value = value.readOnly ? files.size : getPath(S, value.dataset.path);
+      }
+    } else return;
+    markDirty(true);
+  }
+  $('#form').addEventListener('input', function (e) { edit(e.target); });
+  $('#form').addEventListener('change', function (e) {
+    var el = e.target;
+    if (el.tagName === 'SELECT') edit(el);
+    if (/^hero\.slides\.\d+\.file$/.test(el.dataset.path || '')) {
+      var row = el.closest('[data-slide]'), image = row.querySelector('img');
+      image.onload = function () {
+        if (!row.isConnected || !el.value) return;
+        var flag = row.querySelector('input[type=checkbox]');
+        flag.checked = image.naturalHeight > image.naturalWidth;
+        edit(flag);
+      };
+      if (el.value) image.src = assetUrl(el.value);
+      else image.removeAttribute('src');
+    }
+  });
+  function isTotal(key) { return /^插图总数[：:]?$/.test(key); }
+
+  document.addEventListener('click', function (ev) {
+    var button = ev.target.closest('button');
+    if (!button) return;
+    var d = button.dataset;
+    if (d.tab || d.group) {
+      if (d.tab) tab = d.tab;
+      else if (tab === 'gallery') galleryId = d.group;
+      else charIndex = S.characters.findIndex(function (c) { return c.id === d.group; });
+      render();
+      $('#form').scrollTop = 0;
+      return;
+    }
+    var row = button.closest('[data-slide]');
+    var i = row && Number(row.dataset.slide);
+    if (d.addSlide != null) {
+      slides.push({ file: '', art: false, char: '', pos: '' });
+      i = slides.length - 1;
+    } else if (d.removeSlide != null && slides.length > 1) {
+      slides.splice(i, 1);
+      i = Math.min(i, slides.length - 1);
+    } else if (d.move != null) {
+      var j = i + Number(d.move);
+      if (!slides[j]) return;
+      slides.splice(j, 0, slides.splice(i, 1)[0]);
+      i = j;
+    } else return;
+    syncFirst();
+    markDirty(true);
+    render();
+    var moved = $('[data-slide="' + i + '"]');
+    moved.scrollIntoView({ block: 'nearest' });
+    if (d.addSlide != null) moved.querySelector('input').focus();
+  });
 
   /* ---------- 提示 ---------- */
   var toastTimer = 0;
@@ -445,9 +636,7 @@
       S.characters[ci].fields.push({ k: '新标签', v: null });
       markDirty(true);
       render();
-      var cards = document.querySelectorAll('.card');
-      var rows = cards[ci] ? cards[ci].querySelectorAll('tbody tr') : [];
-      if (rows.length) rows[rows.length - 1].scrollIntoView({ block: 'center' });
+      $('#form tbody tr:last-child input').focus();
       return;
     }
     var del = ev.target.closest ? ev.target.closest('[data-del-field]') : null;
@@ -460,61 +649,98 @@
     }
   });
 
-  // ---------- 动作 ----------
-  function refresh() {
-    var f = $('#pv');
-    f.src = '/index.html?t=' + Date.now();
-  }
 
+  var frame = $('#pv');
+  var page = $('#previewPage'), theme = $('#previewTheme');
+  var desktop = true;
+  var pages = [['/index.html', '首页'], ['/index.html#together', '双人图集'], ['/index.html#about', '关于']];
+  S.characters.forEach(function (c) {
+    var url = '/character.html?id=' + encodeURIComponent(c.id);
+    pages.push([url, c.name], [url + '#dossier', c.name + ' · 档案'], [url + '#gallery', c.name + ' · 画廊']);
+  });
+  page.innerHTML = pages.map(function (pair) { return option(pair[0], pair[1]); }).join('');
+
+  function fit() {
+    var w = desktop ? 1440 : 390, h = desktop ? 810 : 844;
+    var box = frame.parentElement;
+    var scale = Math.max(.05, Math.min(1, (box.clientWidth - 24) / w, (box.clientHeight - 24) / h));
+    frame.style.width = w + 'px';
+    frame.style.height = h + 'px';
+    frame.style.setProperty('--scale', scale);
+    $('#size').textContent = w + ' × ' + h + '   /   ' + Math.round(scale * 100) + '%';
+    $('#wDesktop').setAttribute('aria-pressed', String(desktop));
+    $('#wMobile').setAttribute('aria-pressed', String(!desktop));
+  }
+  new ResizeObserver(fit).observe(frame.parentElement);
+  $('#wDesktop').onclick = function () { desktop = true; fit(); };
+  $('#wMobile').onclick = function () { desktop = false; fit(); };
+
+  function refresh() {
+    var url = new URL(page.value || '/index.html', location.origin);
+    url.searchParams.set('theme', theme.value);
+    frame.src = url.href;
+  }
+  page.onchange = theme.onchange = $('#btnRefresh').onclick = refresh;
+  var observer;
+  frame.addEventListener('load', function () {
+    var win = frame.contentWindow;
+    if (!frame.contentDocument || win.location.origin !== location.origin) return;
+    function sync() {
+      var loc = win.location;
+      var id = new URLSearchParams(loc.search).get('id');
+      var path = loc.pathname + (id ? '?id=' + encodeURIComponent(id) : '');
+      page.value = path + (loc.hash === '#index' ? '' : loc.hash);
+      if (!page.value) page.value = path;
+      if (win.document.body.dataset.theme) theme.value = win.document.body.dataset.theme;
+    }
+    sync();
+    win.addEventListener('hashchange', sync);
+    if (observer) observer.disconnect();
+    observer = new MutationObserver(sync);
+    observer.observe(win.document.body, { attributes: true, attributeFilter: ['data-theme'] });
+  });
+
+  function busy(state) {
+    $('#btnSave').disabled = $('#btnRestore').disabled = $('#btnReload').disabled = state;
+    $('.work').inert = state;
+  }
   async function save() {
-    var btn = $('#btnSave');
-    btn.disabled = true;
+    if ($('#btnSave').disabled) return;
+    if (slides.some(function (s) { return !s.file || !s.file.trim(); })) { toast('请先选择轮播图片', true); return; }
+    if (S.hero.slideInterval <= 0) { toast('轮换间隔应大于 0', true); return; }
+    var changes = galleryChanges();
+    busy(true);
     try {
-      var r = await fetch('/__save', {
+      var result = await fetch('/__save', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ archive: S })
+        body: JSON.stringify({ archive: S, galleryEdits: changes })
       });
-      if (!r.ok) throw new Error(await r.text());
-      var j = await r.json();
+      if (!result.ok) throw new Error(await result.text());
+      rows.forEach(function (row) { row.initial = Object.assign({}, row.values); });
       markDirty(false);
-      toast('已保存 · ' + Math.round(j.bytes / 1024) + ' KB');
+      toast(changes.length ? '已保存并更新 ' + changes.length + ' 项图集信息' : '已保存');
       refresh();
-    } catch (e) {
-      toast('保存失败：' + e.message, true);
-    } finally {
-      btn.disabled = false;
-    }
+    } catch (e) { toast('保存失败，' + e.message, true); }
+    finally { busy(false); }
   }
 
-  async function restore() {
-    if (!confirm('用上一次保存前的备份覆盖 data.js？')) return;
+  $('#btnSave').onclick = save;
+  $('#btnRestore').onclick = async function () {
+    if (!confirm('还原上一次保存前的文案和图集信息？当前未保存的修改会丢失。')) return;
+    busy(true);
     try {
-      var r = await fetch('/__restore', { method: 'POST' });
-      if (!r.ok) throw new Error(await r.text());
-      toast('已还原，重新载入中…');
-      setTimeout(function () { location.reload(); }, 600);
-    } catch (e) {
-      toast('还原失败：' + e.message, true);
-    }
-  }
-
-  $('#btnSave').addEventListener('click', save);
-  $('#btnRestore').addEventListener('click', restore);
-  $('#btnReload').addEventListener('click', function () {
-    if (dirty && !confirm('有未保存的改动，确定重新载入？')) return;
+      var result = await fetch('/__restore', { method: 'POST' });
+      if (!result.ok) throw new Error(await result.text());
+      markDirty(false);
+      location.reload();
+    } catch (e) { busy(false); toast('还原失败，' + e.message, true); }
+  };
+  $('#btnReload').onclick = function () {
+    if (dirty && !confirm('放弃未保存的修改并重新载入？')) return;
+    markDirty(false);
     location.reload();
-  });
-  $('#btnRefresh').addEventListener('click', refresh);
-
-  $('#wDesktop').addEventListener('click', function () { setWidth(0); });
-  $('#wMobile').addEventListener('click', function () { setWidth(390); });
-  function setWidth(w) {
-    var f = $('#pv');
-    if (!w) { f.style.width = '100%'; f.style.margin = '0'; }
-    else { f.style.width = w + 'px'; f.style.margin = '0 auto'; }
-  }
-
+  };
   document.addEventListener('keydown', function (e) {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save(); }
   });
@@ -523,8 +749,9 @@
     e.preventDefault();
     e.returnValue = '';
   });
-
   render();
+  fit();
+  refresh();
 })();
 </script>
 </body>

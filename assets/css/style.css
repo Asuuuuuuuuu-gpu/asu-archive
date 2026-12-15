@@ -212,6 +212,27 @@ body::after{
     100%{ translate:calc(-1 * var(--far)) 0; }
   }
 
+  /* 返首页：单张角色色板盖住全屏，再沿原方向滑开，露出白底和主页。 */
+  .intro.is-return .intro__field::before{
+    right:calc(50% - var(--reach)); border:0;
+    background:var(--last); animation-name:home-sweep;
+  }
+  .intro.is-return .intro__field::after{
+    inset:0; width:100%; transform:none; background:white;
+    animation:home-paper var(--layout-at) ease-in-out both;
+  }
+  :root.dark .intro.is-return .intro__field::after{ background:rgba(255,255,255,.18); }
+  @keyframes home-sweep{
+    0%{ translate:calc(2 * var(--reach)) 0; animation-timing-function:cubic-bezier(.42,0,.21,1); }
+    38%,60%{ translate:0 0; animation-timing-function:cubic-bezier(.6,0,.32,1); }
+    100%{ translate:calc(-2 * var(--reach)) 0; }
+  }
+  @keyframes home-paper{
+    0%,40%{ opacity:0; }
+    48%,83%{ opacity:1; }
+    100%{ opacity:0; }
+  }
+
   /* 环、短条与文字分别计时。读条保持连续，字标只改变明暗。 */
   .intro__mark{
     position:relative; width:var(--meter-size); aspect-ratio:1;

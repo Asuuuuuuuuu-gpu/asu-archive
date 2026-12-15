@@ -8,3 +8,4 @@ desktop.ini
 
 # 编辑器的自动备份（运行时生成）
 tools/.data-backup.js
+tools/.archive-backup.json

@@ -67,19 +67,23 @@ function applyLabels() {
     }
     if (motionPreference.matches || !Element.prototype.animate) { location.href = target.href; return; }
 
-    var role = target.searchParams.get('id') || document.body.dataset.char || 'a-su';
+    // 字标跟随目的页，返回首页的色块跟随来源角色。
+    var role = target.searchParams.get('id');
+    var from = !role && document.body.dataset.page === 'character' ? document.body.dataset.char : null;
     var veil = document.createElement('div');
     veil.className = 'departure';
     veil.setAttribute('aria-hidden', 'true');
-    veil.dataset.role = role;
+    veil.dataset.role = role || from || 'a-su';
     var paper = document.createElement('div');
     paper.className = 'departure__paper';
     veil.appendChild(paper);
     /* 能传递状态时，旧页与目标页各闪一次。禁用存储时两次都由目标页完成。 */
     try {
-      sessionStorage.setItem(routeKey, JSON.stringify({ url: target.href, role: role, at: Date.now() }));
+      sessionStorage.setItem(routeKey, JSON.stringify({ url: target.href, from: from, at: Date.now() }));
       veil.appendChild(entryCaption(role));
-    } catch (_) {}
+    } catch (_) {
+      if (from) target.searchParams.set('from', from);
+    }
     document.body.appendChild(veil);
     departure = veil;
 
@@ -99,7 +103,10 @@ function applyLabels() {
     var caption = document.createElement('div');
     caption.className = 'intro__caption';
     caption.lang = 'en';
-    caption.innerHTML = '<span>Archive</span><small>for ' + (role === 'pugua' ? 'PuGua' : 'Asu') + '</small>';
+    var fallback = role === 'a-su' ? 'for Asu' : role === 'pugua' ? 'for PuGua' : 'for Asu&PuGua';
+    caption.innerHTML = '<span></span><small></small>';
+    caption.firstChild.textContent = L('transition.title', 'Archive');
+    caption.lastChild.textContent = L('transition.' + (role || 'index'), fallback);
     return caption;
   }
 
@@ -110,10 +117,18 @@ function applyLabels() {
       sessionStorage.removeItem(routeKey);
     } catch (_) {}
     var continued = previous && previous.url === location.href && Date.now() - previous.at < 10000;
-    return {
-      role: document.body.dataset.char || (continued && previous.role) || 'a-su',
-      continued: !!continued
-    };
+    var from = continued && previous.from;
+    if (document.body.dataset.page === 'index') {
+      // 禁用会话存储时只读取一次来源，刷新首页仍走常规开场。
+      var url = new URL(location.href);
+      var fallback = url.searchParams.get('from');
+      if (fallback === 'a-su' || fallback === 'pugua') {
+        from = from || fallback;
+        url.searchParams.delete('from');
+        try { history.replaceState(history.state, '', url.href); } catch (_) {}
+      }
+    }
+    return { role: document.body.dataset.char, from: from, continued: !!continued };
   }
 
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -326,11 +341,12 @@ function applyLabels() {
     }
     LB.open(item.series.map(function (file, k) {
       var entry = D.together.find(function (it) { return img(it.file) === img(file); });
-      var title = window.GALLERY_MAP && window.GALLERY_MAP['__title__' + file];
+      var map = window.GALLERY_MAP || {};
+      var title = map['__title__' + file];
       return {
         file: file,
         title: title || (item.title + ' · ' + pad2(k + 1)),
-        note: (entry && entry.note) || item.note,
+        note: map['__note__' + file] ?? ((entry && entry.note) || item.note),
         cat: item.cat
       };
     }), 0);
@@ -353,7 +369,8 @@ function applyLabels() {
     if (!art || !art.getAnimations) return;
     var intro = document.createElement('div');
     intro.className = 'intro';
-    intro.dataset.role = entry.role;
+    intro.dataset.role = entry.role || entry.from || 'a-su';
+    if (entry.from) intro.classList.add('is-return');
     if (entry.continued) intro.classList.add('is-continued');
     intro.setAttribute('aria-hidden', 'true');
     var field = document.createElement('div');
@@ -560,7 +577,7 @@ function applyLabels() {
     var slides = raw.map(function (s) {
       return typeof s === 'string'
         ? { file: s, art: false, char: '' }
-        : { file: s.file, art: !!s.art, char: s.char || '', pos: s.pos || '', tone: s.tone || '' };
+        : { file: s.file, art: !!s.art, char: s.char || '', pos: s.pos || '', tone: s.tone || '', portrait: !!s.portrait };
     });
     var heroEl = $('#index');
     function paintSlideMeta(s) {
@@ -583,7 +600,7 @@ function applyLabels() {
       layer.style.objectPosition = slide.pos || '';
       var role = slide.char && characterById(slide.char);
       layer.alt = role ? role.name : '双人插画';
-      if (source) layer.classList.toggle('is-portrait', source.naturalHeight > source.naturalWidth);
+      layer.classList.toggle('is-portrait', source ? source.naturalHeight > source.naturalWidth : !!slide.portrait);
       layer.src = src;
     }
 
@@ -744,7 +761,7 @@ function applyLabels() {
 
   /* ---------------------------------------------------------------- 通用片段 */
   function imgTag(file, alt, cls, extra) {
-    return '<img class="' + cls + ' js-lazy" src="' + img(file) + '" alt="' + esc(alt) + '"' +
+    return '<img class="' + cls + ' js-lazy" src="' + esc(img(file)) + '" alt="' + esc(alt) + '"' +
       ' data-file="' + esc(file) + '" loading="lazy" decoding="async" ' + (extra || '') + '>';
   }
 
@@ -820,7 +837,7 @@ function applyLabels() {
     $('#heroLead').textContent = h.lead;
     $('#heroStats').innerHTML = [
       [D.characters.length, L('stats.0', '角色')],
-      [totalImages, '插图'],
+      [totalImages, L('stats.1', '插图')],
       [D.categories.length, L('stats.2', '分类')]
     ].map(function (entry) {
       return '<div class="hero__stat"><b>' + pad2(entry[0]) + '</b><span>' + esc(entry[1]) + '</span></div>';
@@ -963,8 +980,8 @@ function applyLabels() {
       plate.innerHTML =
         '<div class="portrait__grid"></div>' +
         '<span class="portrait__word" aria-hidden="true">' + esc(c.name) + '</span>' +
-        '<img class="portrait__ghost" src="' + img(c.head.line || c.head.image) + '" alt="" aria-hidden="true" decoding="async">' +
-        '<img class="portrait__main" src="' + img(c.head.image) + '" alt="' +
+        '<img class="portrait__ghost" src="' + esc(img(c.head.line || c.head.image)) + '" alt="" aria-hidden="true" decoding="async">' +
+        '<img class="portrait__main" src="' + esc(img(c.head.image)) + '" alt="' +
           esc(c.name) + ' 立绘" decoding="async">';
     } else if (c.portrait && c.portrait.image) {
       plate.innerHTML = imgTag(c.portrait.image, c.name + ' 立绘', 'plate__img', '');
@@ -1104,7 +1121,7 @@ function applyLabels() {
       var items = galleryItems(c.id, c.images);
       return '<div class="duo__inner">' +
         '<div class="duo__art">' +
-          '<img src="' + img(c.card.image) + '" alt="' + esc(c.name) + ' 插画"' +
+          '<img src="' + esc(img(c.card.image)) + '" alt="' + esc(c.name) + ' 插画"' +
             ' data-file="' + esc(c.card.image) + '" decoding="async"' +
             ' onload="this.classList.toggle(\'is-wide\', this.naturalWidth > this.naturalHeight)">' +
         '</div>' +
@@ -1220,7 +1237,7 @@ function applyLabels() {
     var local = 0;
     try {
       local = Number(window.localStorage.getItem('asu-visits') || '0') || 0;
-      if (!window.sessionStorage.getItem('asu-visit-once')) {
+      if (!window.__ARCHIVE_PREVIEW__ && !window.sessionStorage.getItem('asu-visit-once')) {
         local += 1;
         window.localStorage.setItem('asu-visits', local);
         window.sessionStorage.setItem('asu-visit-once', '1');
@@ -1255,7 +1272,8 @@ function applyLabels() {
       img.addEventListener('error', fallback, { once: true });
 
       /* Moe-counter：一张 SVG 计数图，数字本身就是萌系立绘 */
-      img.src = url;
+      if (window.__ARCHIVE_PREVIEW__) fallback();
+      else img.src = url;
     });
   }
 

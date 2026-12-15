@@ -4,8 +4,8 @@
    做的事：
      1. 把整个站点当静态目录伺服（预览用）
      2. 提供编辑页 /__editor
-     3. POST /__save    ← 编辑器把整份内容发回来，这里序列化后写回 data.js
-     4. POST /__restore ← 还原上一次的 data.js
+     3. POST /__save    ← 保存文案与画廊说明，必要时重建图片索引
+     4. POST /__restore ← 同时还原上一次保存前的文案和说明
    只监听 127.0.0.1，不联网。
    ========================================================================== */
 
@@ -14,10 +14,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { exec } from 'node:child_process';
+import { randomUUID, createHash } from 'node:crypto';
+import { INDEX, scanGallery } from './scan-gallery.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = path.join(ROOT, 'assets', 'js', 'data.js');
-const BACKUP = path.join(ROOT, 'tools', '.data-backup.js');
+const BACKUP = path.join(ROOT, 'tools', '.archive-backup.json');
+const LEGACY_BACKUP = path.join(ROOT, 'tools', '.data-backup.js');
+const EDITOR_ID = createHash('sha256').update(ROOT).update(fs.readFileSync(fileURLToPath(import.meta.url))).digest('hex');
 const PORT = Number(process.env.CMS_PORT) || 8778;
 
 const MIME = {
@@ -29,21 +33,17 @@ const MIME = {
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
   '.webp': 'image/webp',
+  '.gif': 'image/gif',
+  '.avif': 'image/avif',
+  '.woff2': 'font/woff2',
+  '.woff': 'font/woff',
   '.json': 'application/json; charset=utf-8',
   '.ico': 'image/x-icon'
 };
 
 const HEADER = `/* ==========================================================================
-   data.js — 全站内容都在这一个文件里
-   想加图 / 改名字 / 加第三个角色，只改这里，不用动 HTML。
-   --------------------------------------------------------------------------
-   images[].file    ← assets/img/ 下的文件名（不要带路径）
-   images[].cat     ← 分类，取值见下方 CATEGORIES
-   images[].title   ← 画廊里显示的名字
-   images[].note    ← 小字说明（可省略）
-   fields[].v = null 时，页面会显示「待补充」虚线下划线
-   emptySlots       ← 还没有图的分类，会在画廊里留一个虚线空位
-   --------------------------------------------------------------------------
+   data.js — 站点文案、角色信息和首页轮播
+   画廊条目由 tools/scan-gallery.mjs 从 assets/img/gallery 下的 _meta.json 生成。
    本文件由 tools/editor.html 生成过，格式会自动规整，注释只保留这一段。
    ========================================================================== */
 
@@ -54,6 +54,7 @@ const HEADER = `/* =============================================================
 const q = (s) => "'" + String(s)
   .replace(/\\/g, '\\\\')
   .replace(/'/g, "\\'")
+  .replace(/\r/g, '\\r')
   .replace(/\n/g, '\\n') + "'";
 
 const KEY = /^[A-Za-z_$][\w$]*$/;
@@ -105,7 +106,7 @@ function serialize(a) {
   ];
 
   plain.concat(extra).forEach((k) => {
-    if (a[k] !== undefined) body.push('    ' + k + ': ' + lit(a[k], 2) + ',');
+    if (a[k] !== undefined) body.push('    ' + (KEY.test(k) ? k : q(k)) + ': ' + lit(a[k], 2) + ',');
   });
 
   body.push(
@@ -117,6 +118,102 @@ function serialize(a) {
   );
 
   return HEADER + body.join('\n') + '\n';
+}
+
+/* ---------------- 保存与还原 ---------------- */
+
+function invalid(message) {
+  throw Object.assign(new Error(message), { status: 400 });
+}
+
+function existing(file) {
+  const stat = fs.lstatSync(file, { throwIfNoEntry: false });
+  if (!stat) return null;
+  if (!stat.isFile()) throw new Error('目标不是普通文件：' + file);
+  return fs.readFileSync(file, 'utf8');
+}
+
+/* 每份文件先写同目录临时文件，再替换。批次中途失败时反向恢复已替换的文件。 */
+function replace(file, text) {
+  if (text === null) { fs.unlinkSync(file); return; }
+  const tmp = file + '.' + randomUUID() + '.tmp';
+  try {
+    fs.writeFileSync(tmp, text, { flag: 'wx' });
+    fs.renameSync(tmp, file);
+  } finally {
+    fs.rmSync(tmp, { force: true });
+  }
+}
+
+function commit(changes) {
+  const done = [];
+  try {
+    for (const [file, text] of changes) {
+      const before = existing(file);
+      if (before === text) continue;
+      replace(file, text);
+      done.push([file, before]);
+    }
+  } catch (error) {
+    for (const [file, before] of done.reverse()) {
+      try { replace(file, before); }
+      catch (e) { console.error('回滚失败：', file, e.message); }
+    }
+    throw error;
+  }
+}
+
+const fields = ['title', 'note', 'cat'];
+function save(archive, edits = []) {
+  if (!archive?.site || !archive.hero || !Array.isArray(archive.characters) ||
+      !Array.isArray(archive.together) || !Array.isArray(edits)) invalid('内容结构不对');
+
+  const src = serialize(archive);
+  const backup = { data: existing(DATA), meta: {} };
+  const changes = new Map();
+  if (edits.length) {
+    const { entries, folders } = scanGallery();
+    for (const edit of edits) {
+      const folder = entries.get(edit?.path);
+      if (!folder) invalid('画廊条目不存在，请重新扫描：' + edit?.path);
+      const { file, raw, meta } = folders.get(folder);
+      const isSeries = edit.path === folder;
+      const key = edit.path.slice(folder.length + 1);
+      const item = isSeries ? meta : (meta[key] ??= {});
+      if (typeof item !== 'object' || Array.isArray(item)) invalid('原有图片说明格式错误：' + key);
+      for (const [k, v] of Object.entries(edit)) {
+        if (k === 'path') continue;
+        if (!fields.includes(k) || typeof v !== 'string') invalid('图片说明字段无效：' + k);
+        item[isSeries ? '_' + k : k] = v;
+      }
+      backup.meta[folder] = raw;
+      changes.set(file, JSON.stringify(meta, null, 2) + '\n');
+    }
+    changes.set(INDEX, scanGallery(changes).source);
+  }
+  changes.set(DATA, src);
+  changes.set(BACKUP, JSON.stringify(backup));
+  commit(changes);
+  return Buffer.byteLength(src);
+}
+
+function restore() {
+  const backup = existing(BACKUP);
+  const { data, meta } = backup ? JSON.parse(backup) : { data: existing(LEGACY_BACKUP), meta: {} };
+  if (typeof data !== 'string') throw Object.assign(new Error('没有备份可还原'), { status: 404 });
+  const changes = new Map();
+  if (Object.keys(meta).length) {
+    const { folders } = scanGallery();
+    for (const [folder, raw] of Object.entries(meta)) {
+      if (!folders.has(folder) || (raw !== null && typeof raw !== 'string')) {
+        invalid('备份与当前画廊目录不符：' + folder);
+      }
+      changes.set(folders.get(folder).file, raw);
+    }
+    changes.set(INDEX, scanGallery(changes).source);
+  }
+  changes.set(DATA, data);
+  commit(changes);
 }
 
 /* ---------------- HTTP ---------------- */
@@ -143,16 +240,29 @@ function readBody(req, limit = 4 * 1024 * 1024) {
   });
 }
 
+/* 只有本地编辑器内嵌的同源预览能替换草稿，磁盘上的 data.js 不带这段代码。 */
+const PREVIEW = `
+;(function () {
+  if (parent === window) return;
+  try {
+    if (parent.location.origin !== location.origin || !/^\\/__editor\\/?$/.test(parent.location.pathname)) return;
+  } catch (_) { return; }
+  if (typeof parent.__archivePreview === 'function') parent.__archivePreview(window);
+})();
+`;
+
 function serveStatic(res, urlPath) {
-  const clean = decodeURIComponent(urlPath.split('?')[0]);
-  const full = path.join(ROOT, clean);
-  /* 防目录穿越 */
-  if (!full.startsWith(ROOT)) { send(res, 403, 'forbidden'); return; }
+  let clean;
+  try { clean = decodeURIComponent(urlPath.split('?')[0]); }
+  catch (_) { return send(res, 400, 'bad URL'); }
+  if (!clean.startsWith('/') || /[\\:\0]/.test(clean) || clean.split('/').some((part) => part.startsWith('.'))) {
+    return send(res, 403, 'forbidden');
+  }
+  const full = path.join(ROOT, clean === '/' ? 'index.html' : clean);
   fs.readFile(full, (err, buf) => {
-    if (err) { send(res, 404, 'not found'); return; }
+    if (err) return send(res, 404, 'not found');
     const type = MIME[path.extname(full).toLowerCase()] || 'application/octet-stream';
-    res.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'no-store' });
-    res.end(buf);
+    send(res, 200, full === DATA ? buf.toString('utf8') + PREVIEW : buf, type);
   });
 }
 
@@ -162,39 +272,30 @@ const handler = async (req, res) => {
   if (url === '/__editor' || url === '/__editor/') {
     fs.readFile(path.join(ROOT, 'tools', 'editor.html'), (err, buf) => {
       if (err) { send(res, 500, '找不到 tools/editor.html'); return; }
-      res.writeHead(200, { 'Content-Type': MIME['.html'], 'Cache-Control': 'no-store' });
+      res.writeHead(200, { 'Content-Type': MIME['.html'], 'Cache-Control': 'no-store', 'X-Archive-Editor': EDITOR_ID });
       res.end(buf);
     });
     return;
   }
 
-  if (url === '/__save' && req.method === 'POST') {
-    try {
-      const raw = await readBody(req);
-      const payload = JSON.parse(raw);
-      const a = payload && payload.archive;
-      if (!a || !a.site || !a.hero || !Array.isArray(a.characters) || !Array.isArray(a.together)) {
-        send(res, 400, '内容结构不对'); return;
-      }
-      const src = serialize(a);
-      /* 先备份，再写 */
-      if (fs.existsSync(DATA)) fs.copyFileSync(DATA, BACKUP);
-      fs.writeFileSync(DATA, src, 'utf8');
-      console.log('[保存] data.js 已更新，' + src.length + ' 字节');
-      send(res, 200, JSON.stringify({ ok: true, bytes: src.length }), MIME['.json']);
-    } catch (e) {
-      console.error('[保存失败]', e.message);
-      send(res, 500, '保存失败：' + e.message);
+  if (req.method === 'POST' && (url === '/__save' || url === '/__restore')) {
+    const host = req.headers.host;
+    const port = req.socket.localPort;
+    if (![ '127.0.0.1:' + port, 'localhost:' + port ].includes(host) || req.headers.origin !== 'http://' + host) {
+      return send(res, 403, '仅允许本机同源编辑器保存或还原');
     }
-    return;
-  }
-
-  if (url === '/__restore' && req.method === 'POST') {
-    if (!fs.existsSync(BACKUP)) { send(res, 404, '没有备份可还原'); return; }
-    fs.copyFileSync(BACKUP, DATA);
-    console.log('[还原] data.js 已回滚');
-    send(res, 200, JSON.stringify({ ok: true }), MIME['.json']);
-    return;
+    try {
+      if (url === '/__restore') {
+        restore();
+        return send(res, 200, JSON.stringify({ ok: true }), MIME['.json']);
+      }
+      const { archive, galleryEdits } = JSON.parse(await readBody(req));
+      const bytes = save(archive, galleryEdits);
+      return send(res, 200, JSON.stringify({ ok: true, bytes }), MIME['.json']);
+    } catch (e) {
+      console.error('[编辑失败]', e.message);
+      return send(res, e.status || (e instanceof SyntaxError ? 400 : 500), '编辑失败：' + e.message);
+    }
   }
 
   if (req.method === 'GET' || req.method === 'HEAD') {
@@ -218,19 +319,18 @@ async function isOurs(port) {
     const timer = setTimeout(() => ac.abort(), 800);
     const r = await fetch('http://127.0.0.1:' + port + '/__editor', { signal: ac.signal });
     clearTimeout(timer);
-    if (!r.ok) return false;
-    const t = await r.text();
-    return t.includes('/__save');
+    await r.body?.cancel();
+    return r.ok && r.headers.get('X-Archive-Editor') === EDITOR_ID;
   } catch (e) {
     return false;
   }
 }
 
 function openBrowser(url) {
-  console.log('文案编辑器：' + url);
+  console.log('档案编辑器：' + url);
   console.log('预览站点：' + url.replace('/__editor', '/index.html'));
   console.log('（关掉这个窗口即停止）');
-  if (process.platform === 'win32') {
+  if (process.platform === 'win32' && process.env.CMS_NO_OPEN !== '1') {
     exec('start "" "' + url + '"');
   }
 }
